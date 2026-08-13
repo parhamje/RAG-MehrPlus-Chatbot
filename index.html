@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>ویجت هوشمند مهر پلاس</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <script src="https://lib.arvancloud.ir/marked/4.2.9/marked.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  </head>
+
+  <body>
+    <div class="demo-background">
+      <h1>وب‌سایت شما</h1>
+      <p>محتوای اصلی سایت اینجا قرار دارد</p>
+      <p style="margin-top: 2rem">👇 برای گفتگو روی آیکون پایین کلیک کنید 👇</p>
+    </div>
+
+    <button id="chatLauncher" class="chat-launcher" onclick="toggleChat()">
+      <i class="material-icons-round" id="launcherIcon">chat_bubble</i>
+    </button>
+
+    <div class="chat-widget" id="chatWidget">
+      <!-- New Voice Overlay -->
+      <div id="liveVoiceOverlay" class="voice-overlay">
+        <div class="voice-header">
+          <button class="voice-close-btn" onclick="toggleLiveVoice()">
+            <i class="material-icons-round">keyboard_arrow_down</i>
+          </button>
+        </div>
+        <div class="voice-visualizer-container">
+          <div id="voiceOrb" class="voice-orb"></div>
+          <div class="voice-status" id="voiceStatus">در حال اتصال...</div>
+        </div>
+        <div class="voice-controls">
+          <!-- Manual Turn Trigger -->
+          <button
+            class="voice-control-btn mute"
+            onclick="forceModelTurn()"
+            style="background: #10b981; color: white"
+          >
+            <i class="material-icons-round">check</i>
+          </button>
+          <button class="voice-control-btn stop" onclick="toggleLiveVoice()">
+            <i class="material-icons-round">close</i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Source Modal -->
+      <div class="modal-overlay" id="sourceModal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>منابع پاسخ</h3>
+            <button class="modal-close" onclick="closeModal()">
+              <i class="material-icons-round">close</i>
+            </button>
+          </div>
+          <div class="modal-body" id="modalBody">
+            <!-- Source items will be injected here -->
+          </div>
+        </div>
+      </div>
+
+      <div class="chat-header">
+        <div class="header-profile">
+          <div class="bot-img">
+            <i class="material-icons-round">smart_toy</i>
+          </div>
+          <div class="header-text">
+            <h3>
+              مهر پلاس <span id="liveBadge" class="live-mode-badge">Live</span>
+            </h3>
+            <p>
+              <span id="statusDot" class="status-dot active"></span
+              ><span id="statusText">پاسخگوی آنلاین</span>
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="menu-btn" onclick="toggleMenu()">
+            <i class="material-icons-round">more_vert</i>
+          </button>
+          <div class="menu-dropdown" id="menuDropdown">
+            <div class="api-selector-menu">تغییر سرویس‌دهنده</div>
+            <div
+              class="api-option"
+              data-api="local"
+              onclick="selectApi('local')"
+            >
+              <i
+                class="material-icons-round"
+                style="font-size: 16px; margin-left: 8px"
+                >terminal</i
+              >
+              Local LLM (Ollama)
+            </div>
+            <div
+              class="api-option active"
+              data-api="liara"
+              onclick="selectApi('liara')"
+            >
+              <i
+                class="material-icons-round"
+                style="font-size: 16px; margin-left: 8px"
+                >cloud</i
+              >
+              Liara
+            </div>
+            <div
+              class="api-option"
+              data-api="gapgpt"
+              onclick="selectApi('gapgpt')"
+            >
+              <span class="material-icons-round">smart_toy</span>
+              <span>GapGPT</span>
+            </div>
+
+            <div
+              class="api-option"
+              data-api="openrouter"
+              onclick="selectApi('openrouter')"
+            >
+              <i
+                class="material-icons-round"
+                style="font-size: 16px; margin-left: 8px"
+                >public</i
+              >
+              OpenRouter
+            </div>
+
+            <div
+              class="api-option"
+              data-api="google"
+              onclick="selectApi('google')"
+            >
+              <i
+                class="material-icons-round"
+                style="font-size: 16px; margin-left: 8px"
+                >auto_awesome</i
+              >
+              Google Gemini
+            </div>
+            <div class="menu-divider"></div>
+            <div class="menu-item" onclick="clearChat()">
+              <i class="material-icons-round">delete_outline</i>
+              پاک کردن چت
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <main class="chat-body" id="chatMessages">
+        <div class="message bot">
+          <div class="msg-header">
+            <div class="bot-avatar">
+              <i class="material-icons-round">smart_toy</i>
+            </div>
+            <span>مهر پلاس</span>
+            <span id="welcomeTime"></span>
+          </div>
+          <div class="msg-bubble">
+            سلام! 👋 <br />
+            من دستیار هوشمند نرم‌افزار حسابداری هستم. چطور می‌تونم کمکتون کنم?
+          </div>
+        </div>
+      </main>
+
+      <footer class="chat-footer">
+        <div class="suggestions">
+          <div class="chip" onclick="fillInput('نحوه صدور فاکتور؟')">
+            صدور فاکتور
+          </div>
+          <div class="chip" onclick="fillInput('ثبت سند حسابداری')">
+            ثبت سند
+          </div>
+          <div class="chip" onclick="fillInput('گزارش سود و زیان')">
+            سود و زیان
+          </div>
+        </div>
+
+        <div class="input-area" id="inputArea" style="position: relative">
+          <!-- Voice Recording Bar (Telegram Style) -->
+          <div id="voiceRecordingBar" class="voice-recording-bar">
+            <div class="recording-left">
+              <span class="recording-dot"></span>
+              <span id="recordingTimer">00:00</span>
+            </div>
+            <div class="recording-center">
+              <div
+                id="voiceTranscriptPreview"
+                style="
+                  font-size: 0.8rem;
+                  color: #6b7280;
+                  overflow: hidden;
+                  white-space: nowrap;
+                  text-overflow: ellipsis;
+                  max-width: 120px;
+                  margin: 0 10px;
+                  font-weight: 500;
+                "
+              ></div>
+              <div class="voice-waves">
+                <span></span><span></span><span></span><span></span
+                ><span></span> <span></span><span></span><span></span
+                ><span></span><span></span>
+              </div>
+            </div>
+            <div class="recording-right">
+              <button
+                class="voice-action-btn cancel"
+                onclick="cancelStandardVoice()"
+                title="لغو"
+              >
+                <i class="material-icons-round">delete</i>
+              </button>
+              <button
+                class="voice-action-btn send"
+                onclick="stopAndSendVoice()"
+                title="ارسال"
+              >
+                <i class="material-icons-round">send</i>
+              </button>
+            </div>
+          </div>
+
+          <input
+            type="text"
+            id="userInput"
+            placeholder="پیام خود را بنویسید..."
+            autocomplete="off"
+          />
+          <!-- دکمه جدید برای Native Audio -->
+          <button
+            id="liveMicBtn"
+            onclick="toggleLiveVoice()"
+            class="icon-btn"
+            style="
+              margin-left: 5px;
+              color: #ec4899;
+              border: 1px solid #fce7f3;
+              display: flex;
+            "
+          >
+            <i class="material-icons-round" id="liveMicIcon">graphic_eq</i>
+          </button>
+
+          <!-- دکمه قدیمی SpeechRecognition -->
+          <button
+            id="stdMicBtn"
+            onclick="toggleStandardVoice()"
+            class="icon-btn"
+            style="margin-left: 5px"
+          >
+            <i class="material-icons-round" id="stdMicIcon">mic</i>
+          </button>
+
+          <button id="sendBtn">
+            <i class="material-icons-round" style="font-size: 18px">send</i>
+          </button>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const API_URL = "http://localhost:8000/chat";
+      const WS_URL = "ws://localhost:8000/ws/google-live";
+
+      const widget = document.getElementById("chatWidget");
+      const launcher = document.getElementById("chatLauncher");
+      const launcherIcon = document.getElementById("launcherIcon");
+      const chatMessages = document.getElementById("chatMessages");
+      const userInput = document.getElementById("userInput");
+      const sendBtn = document.getElementById("sendBtn");
+      const stdMicBtn = document.getElementById("stdMicBtn");
+      const stdMicIcon = document.getElementById("stdMicIcon");
+      const liveMicBtn = document.getElementById("liveMicBtn");
+      const liveMicIcon = document.getElementById("liveMicIcon");
+      const menuDropdown = document.getElementById("menuDropdown");
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const liveBadge = document.getElementById("liveBadge");
+
+      // Modal Elements
+      const modal = document.getElementById("sourceModal");
+      const modalBody = document.getElementById("modalBody");
+
+      let selectedApi = "gapgpt";
+      let conversationHistory = [];
+      let isStandardRecording = false;
+      let recognition = null;
+
+      // --- Live Voice Variables ---
+      let isLiveActive = false;
+      let ws = null;
+      let audioContext = null;
+      let mediaStream = null;
+      let processor = null;
+      let inputSource = null;
+      let nextPlayTime = 0;
+      let activeAudioSources = 0;
+
+      // Overlay Elements
+      const voiceOverlay = document.getElementById("liveVoiceOverlay");
+      const voiceOrb = document.getElementById("voiceOrb");
+      const voiceStatusLabel = document.getElementById("voiceStatus");
+
+      // ==========================================
+      // STATE MANAGEMENT (LocalStorage)
+      // ==========================================
+      function saveState() {
+        const state = {
+          history: conversationHistory,
+          isOpen: widget.classList.contains("open"),
+        };
+        localStorage.setItem("chatWidgetState", JSON.stringify(state));
+      }
+
+      function restoreState() {
+        const saved = localStorage.getItem("chatWidgetState");
+        if (saved) {
+          try {
+            const state = JSON.parse(saved);
+            // Restore Open State
+            if (state.isOpen) {
+              widget.classList.add("open");
+              launcher.classList.add("active");
+              launcherIcon.textContent = "close";
+            }
+          } catch (e) {
+            console.error("Error restoring state", e);
+          }
+        }
+      }
+
+      // ==========================================
+      // UI & HELPERS
+      // ==========================================
+      marked.setOptions({ breaks: true, gfm: true });
+
+      function setWelcomeTime() {
+        const now = new Date();
+        const time = now.toLocaleTimeString("fa-IR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        const el = document.getElementById("welcomeTime");
+        if (el) el.textContent = time;
+      }
+      setWelcomeTime();
+
+      function getFormattedTime() {
+        const now = new Date();
+        return now.toLocaleTimeString("fa-IR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function toggleChat() {
+        const isOpen = widget.classList.contains("open");
+        if (isOpen) {
+          widget.classList.remove("open");
+          launcher.classList.remove("active");
+          launcherIcon.textContent = "chat_bubble";
+          menuDropdown.classList.remove("show");
+
+          // Close live session if open
+          if (isLiveActive) stopLiveVoice();
+        } else {
+          widget.classList.add("open");
+          launcher.classList.add("active");
+          launcherIcon.textContent = "close";
+          setTimeout(() => userInput.focus(), 250);
+        }
+        saveState();
+      }
+
+      function toggleMenu() {
+        menuDropdown.classList.toggle("show");
+      }
+
+      function selectApi(api) {
+        selectedApi = api;
+        document.querySelectorAll(".api-option").forEach((opt) => {
+          opt.classList.remove("active");
+        });
+        document.querySelector(`[data-api="${api}"]`).classList.add("active");
+        menuDropdown.classList.remove("show");
+
+        // Show Live Mic always (it uses independent WebSocket)
+        // liveMicBtn.style.display = 'flex';
+        // stdMicBtn.style.display = 'flex';
+      }
+
+      function clearChat() {
+        conversationHistory = [];
+        saveState();
+        const time = getFormattedTime();
+        chatMessages.innerHTML = `
+                <div class="message bot">
+                    <div class="msg-header">
+                        <div class="bot-avatar">
+                            <i class="material-icons-round">smart_toy</i>
+                        </div>
+                        <span>مهر پلاس</span>
+                        <span>${time}</span>
+                    </div>
+                    <div class="msg-bubble">
+                        سلام! 👋 <br>
+                        من دستیار هوشمند نرم‌افزار حسابداری هستم. چطور می‌تونم کمکتون کنم?
+                    </div>
+                </div>
+            `;
+        menuDropdown.classList.remove("show");
+      }
+
+      // ==========================================
+      // STANDARD VOICE (SPEECH-TO-TEXT)
+      // ==========================================
+      let recordingStartTime = 0;
+      let recordingInterval = null;
+
+      function updateRecordingTimer() {
+        const elapsed = Math.floor((Date.now() - recordingStartTime) / 1000);
+        const minutes = Math.floor(elapsed / 60)
+          .toString()
+          .padStart(2, "0");
+        const seconds = (elapsed % 60).toString().padStart(2, "0");
+        document.getElementById("recordingTimer").textContent =
+          `${minutes}:${seconds}`;
+      }
+
+      // OpenRouter Voice-to-Text (MediaRecorder)
+      let mediaRecorder = null;
+      let audioChunks = [];
+      let standardMediaStream = null;
+
+      async function toggleStandardVoice() {
+        if (isStandardRecording) {
+            stopStandardVoice();
+        } else {
+            startStandardVoice();
+        }
+      }
+
+      async function startStandardVoice() {
+        if (isStandardRecording) return;
+        try {
+          standardMediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(standardMediaStream);
+          audioChunks = [];
+
+          mediaRecorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+              audioChunks.push(event.data);
+            }
+          };
+
+          mediaRecorder.onstart = () => {
+            isStandardRecording = true;
+            stdMicIcon.textContent = "mic_off";
+            stdMicBtn.classList.add("recording-pulse");
+            document.getElementById("voiceRecordingBar").classList.add("active");
+            document.getElementById("voiceTranscriptPreview").textContent = "در حال ضبط...";
+            
+            recordingStartTime = Date.now();
+            document.getElementById("recordingTimer").textContent = "00:00";
+            recordingInterval = setInterval(updateRecordingTimer, 1000);
+            console.log("🎤 Recording started");
+          };
+
+          mediaRecorder.onstop = async () => {
+            isStandardRecording = false;
+            stdMicIcon.textContent = "mic";
+            stdMicBtn.classList.remove("recording-pulse");
+            document.getElementById("voiceRecordingBar").classList.remove("active");
+            clearInterval(recordingInterval);
+            console.log("🛑 Recording ended");
+
+            if (standardMediaStream) {
+                standardMediaStream.getTracks().forEach(track => track.stop());
+            }
+
+            if (audioChunks.length === 0) return;
+
+            const audioBlob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            await processAudioBlob(audioBlob);
+          };
+
+          mediaRecorder.start();
+        } catch (e) {
+          console.error("Failed to start recording", e);
+          alert("خطا در دسترسی به میکروفون.");
+        }
+      }
+
+      function stopStandardVoice() {
+        if (mediaRecorder && isStandardRecording) {
+          mediaRecorder.stop();
+        }
+      }
+
+      function cancelStandardVoice() {
+        if (mediaRecorder && isStandardRecording) {
+          audioChunks = []; // Clear chunks so it doesn't process
+          mediaRecorder.stop();
+          userInput.value = "";
+          console.log("❌ Recording cancelled");
+        }
+      }
+
+      function stopAndSendVoice() {
+        if (isStandardRecording && mediaRecorder) {
+          window._autoSendVoice = true;
+          mediaRecorder.stop();
+        } else if (userInput.value.trim()) {
+          handleSend(true);
+        }
+      }
+
+      async function processAudioBlob(blob) {
+          const formData = new FormData();
+          formData.append("file", blob, "voice.webm");
+
+          userInput.value = "در حال تبدیل به متن...";
+          userInput.disabled = true;
+
+          try {
+              const baseUrl = API_URL.replace("/chat", "");
+              const res = await fetch(`${baseUrl}/api/transcribe`, {
+                  method: "POST",
+                  body: formData
+              });
+              if (!res.ok) throw new Error("Transcription failed");
+              const data = await res.json();
+              userInput.value = data.text;
+              
+              if (window._autoSendVoice) {
+                  window._autoSendVoice = false;
+                  if (userInput.value.trim() && userInput.value !== "در حال تبدیل به متن...") {
+                      handleSend(true);
+                  }
+              }
+          } catch (e) {
+              console.error(e);
+              userInput.value = "";
+              alert("خطا در تبدیل صدا به متن توسط سرور.");
+              window._autoSendVoice = false;
+          } finally {
+              userInput.disabled = false;
+          }
+      }
+
+      // --- Persian TTS via gTTS backend ---
+      let currentAudio = null;
+
+      async function speakText(text, btn) {
+        // If already playing, stop it
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio = null;
+          if (btn)
+            btn.innerHTML =
+              '<i class="material-icons-round" style="font-size:16px">volume_up</i>';
+          return;
+        }
+
+        if (btn)
+          btn.innerHTML =
+            '<i class="material-icons-round" style="font-size:16px">stop_circle</i>';
+
+        try {
+          const res = await fetch("http://localhost:8000/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+          if (!res.ok) throw new Error("TTS request failed");
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          currentAudio = new Audio(url);
+          currentAudio.play();
+          currentAudio.onended = () => {
+            if (btn)
+              btn.innerHTML =
+                '<i class="material-icons-round" style="font-size:16px">volume_up</i>';
+            URL.revokeObjectURL(url);
+            currentAudio = null;
+          };
+        } catch (err) {
+          console.warn("gTTS failed, fallback to Web Speech API:", err);
+          // Fallback: browser Web Speech API
+          if ("speechSynthesis" in window) {
+            const cleanText = text.replace(/[*#_`~]/g, "");
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.lang = "fa-IR";
+            const voices = window.speechSynthesis.getVoices();
+            const persianVoice = voices.find((v) => v.lang.includes("fa"));
+            if (persianVoice) utterance.voice = persianVoice;
+            utterance.onend = () => {
+              if (btn)
+                btn.innerHTML =
+                  '<i class="material-icons-round" style="font-size:16px">volume_up</i>';
+            };
+            window.speechSynthesis.speak(utterance);
+          } else {
+            if (btn)
+              btn.innerHTML =
+                '<i class="material-icons-round" style="font-size:16px">volume_up</i>';
+          }
+        }
+      }
+
+      // ==========================================
+      // GEMINI LIVE VOICE (NATIVE AUDIO)
+      // ==========================================
+
+      function updateLiveStatus(state) {
+        if (state === "connecting") {
+          voiceOverlay.classList.add("active");
+          voiceStatusLabel.textContent = "در حال اتصال...";
+          voiceOrb.classList.remove("speaking");
+        } else if (state === "active") {
+          voiceOverlay.classList.add("active");
+          voiceStatusLabel.textContent = "گوش می‌کنم...";
+          voiceOrb.classList.remove("speaking");
+
+          // Keep footer button in sync (optional)
+          liveMicBtn.classList.add("recording-pulse");
+        } else if (state === "disconnected") {
+          voiceOverlay.classList.remove("active");
+          liveMicBtn.classList.remove("recording-pulse");
+          voiceOrb.classList.remove("speaking");
+          activeAudioSources = 0;
+        }
+      }
+
+      async function toggleLiveVoice() {
+        if (isLiveActive) {
+          stopLiveVoice();
+        } else {
+          startLiveVoice();
+        }
+      }
+
+      function forceModelTurn() {
+        if (isLiveActive && ws && ws.readyState === WebSocket.OPEN) {
+          // Sending a short text often forces the model to process the audio buffer and respond
+          ws.send(JSON.stringify({ text: " پاسخ بده." }));
+          console.log("👆 Force Turn Triggered");
+        }
+      }
+
+      async function startLiveVoice() {
+        try {
+          updateLiveStatus("connecting");
+
+          // 1. Audio Setup - Use System Default Rate (Robust)
+          audioContext = new (
+            window.AudioContext || window.webkitAudioContext
+          )();
+          const systemRate = audioContext.sampleRate;
+          console.log("System Sample Rate:", systemRate);
+
+          // --- Intelligent Mic Selection ---
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const audioDevices = devices.filter((d) => d.kind === "audioinput");
+          console.log(
+            "Available Mics:",
+            audioDevices.map((d) => d.label),
+          );
+
+          let selectedDeviceId = undefined;
+
+          // Prioritize Laptop/Internal Mics
+          const preferredKeywords = [
+            "Realtek",
+            "Array",
+            "Internal",
+            "Built-in",
+            "Microphone (High Definition",
+          ];
+          const bestMic = audioDevices.find((d) =>
+            preferredKeywords.some((k) => d.label.includes(k)),
+          );
+
+          if (bestMic) {
+            console.log("✅ Selecting Preferred Mic:", bestMic.label);
+            selectedDeviceId = bestMic.deviceId;
+          } else {
+            console.log("⚠️ No preferred mic found, using default.");
+          }
+
+          const constraints = {
+            audio: {
+              channelCount: 1,
+              ...(selectedDeviceId && {
+                deviceId: { exact: selectedDeviceId },
+              }),
+            },
+          };
+
+          mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+
+          // 2. WebSocket Setup
+          ws = new WebSocket(WS_URL);
+          ws.binaryType = "arraybuffer";
+
+          ws.onopen = () => {
+            console.log("WS Connected");
+            isLiveActive = true;
+            updateLiveStatus("active");
+            ws.send(JSON.stringify({ text: "Hello" })); // Wake word
+            startRecording(systemRate);
+          };
+
+          ws.onmessage = async (event) => {
+            const data = JSON.parse(event.data);
+            if (data.audio) {
+              console.log("🔊 Received Audio Chunk");
+              playAudioChunk(data.audio);
+            }
+            if (data.text) console.log("Gemini:", data.text);
+          };
+
+          ws.onclose = () => {
+            console.log("WS Closed");
+            stopLiveVoice();
+          };
+          ws.onerror = (err) => {
+            console.error("WS Error", err);
+            stopLiveVoice();
+            alert("خطا در اتصال");
+          };
+        } catch (err) {
+          console.error("Audio/WS Init Error:", err);
+          alert("دسترسی به میکروفون امکان‌پذیر نیست.");
+          updateLiveStatus("disconnected");
+        }
+      }
+
+      function startRecording(sourceRate) {
+        if (!audioContext || !mediaStream) return;
+
+        // Log Active Mic
+        const track = mediaStream.getAudioTracks()[0];
+        if (track) console.log("🎤 Active Mic:", track.label);
+
+        inputSource = audioContext.createMediaStreamSource(mediaStream);
+
+        // Add Gain Node (Boost volume)
+        const gainNode = audioContext.createGain();
+        gainNode.gain.value = 1.5; // 150% volume (reduced from 3.0 to avoid clipping)
+
+        processor = audioContext.createScriptProcessor(4096, 1, 1);
+
+        const targetRate = 16000;
+        const compression = sourceRate / targetRate;
+
+        let chunkCount = 0;
+
+        processor.onaudioprocess = (e) => {
+          if (!isLiveActive || ws.readyState !== WebSocket.OPEN) return;
+
+          const inputData = e.inputBuffer.getChannelData(0);
+
+          // Debug Volume check (RMS)
+          chunkCount++;
+          if (chunkCount % 20 === 0) {
+            let sum = 0;
+            let allZeros = true;
+            for (let i = 0; i < inputData.length; i += 10) {
+              const val = inputData[i];
+              sum += val * val;
+              if (val !== 0) allZeros = false;
+            }
+            const rms = Math.sqrt(sum / (inputData.length / 10));
+
+            console.log(`🎤 RMS: ${rms.toFixed(5)} | AllZeros: ${allZeros}`);
+          }
+
+          // Downsampling Logic (Simple Decimation)
+          // If source is 48k and target is 16k, we skip samples.
+          // We strictly need 16k PCM for Gemini.
+
+          const resultLen = Math.floor(inputData.length / compression);
+          const buffer = new ArrayBuffer(resultLen * 2);
+          const view = new DataView(buffer);
+
+          for (let i = 0; i < resultLen; i++) {
+            const originalIndex = Math.floor(i * compression);
+            let s = Math.max(-1, Math.min(1, inputData[originalIndex]));
+            // Convert to Int16 PCM
+            s = s < 0 ? s * 0x8000 : s * 0x7fff;
+            view.setInt16(i * 2, s, true); // Little-endian
+          }
+
+          const base64Audio = arrayBufferToBase64(buffer);
+          ws.send(JSON.stringify({ audio: base64Audio }));
+        };
+
+        // Graph: Source -> Gain -> Processor -> Destination
+        inputSource.connect(gainNode);
+        gainNode.connect(processor);
+        processor.connect(audioContext.destination);
+      }
+
+      function stopLiveVoice() {
+        isLiveActive = false;
+        updateLiveStatus("disconnected");
+
+        if (processor) {
+          processor.disconnect();
+          processor = null;
+        }
+        if (inputSource) {
+          inputSource.disconnect();
+          inputSource = null;
+        }
+        if (mediaStream) {
+          mediaStream.getTracks().forEach((track) => track.stop());
+          mediaStream = null;
+        }
+        if (ws) {
+          ws.close();
+          ws = null;
+        }
+        if (audioContext) {
+          audioContext.close();
+          audioContext = null;
+        }
+      }
+
+      function playAudioChunk(base64Data) {
+        if (!audioContext) return;
+
+        const raw = window.atob(base64Data);
+        const rawLength = raw.length;
+        const array = new Uint8Array(new ArrayBuffer(rawLength));
+
+        for (let i = 0; i < rawLength; i++) {
+          array[i] = raw.charCodeAt(i);
+        }
+
+        // Array is Int16 (little endian)
+        // Convert back to Float32
+        const int16View = new DataView(array.buffer);
+        const float32Data = new Float32Array(rawLength / 2);
+
+        for (let i = 0; i < float32Data.length; i++) {
+          const int16 = int16View.getInt16(i * 2, true); // Little-endian
+          float32Data[i] = int16 / (int16 < 0 ? 0x8000 : 0x7fff);
+        }
+
+        const buffer = audioContext.createBuffer(1, float32Data.length, 24000); // Model usually outputs 24k
+        buffer.getChannelData(0).set(float32Data);
+
+        const source = audioContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioContext.destination);
+
+        const currentTime = audioContext.currentTime;
+        if (nextPlayTime < currentTime) {
+          nextPlayTime = currentTime;
+        }
+
+        source.start(nextPlayTime);
+        nextPlayTime += buffer.duration;
+
+        // --- Animation Logic ---
+        activeAudioSources++;
+        voiceOrb.classList.add("speaking");
+        voiceStatusLabel.textContent = "در حال صحبت...";
+
+        source.onended = () => {
+          activeAudioSources--;
+          if (activeAudioSources <= 0) {
+            // Only return to listening if we are still active
+            if (isLiveActive) {
+              voiceOrb.classList.remove("speaking");
+              voiceStatusLabel.textContent = "گوش می‌کنم...";
+            }
+            activeAudioSources = 0; // Safety reset
+          }
+        };
+      }
+
+      function arrayBufferToBase64(buffer) {
+        let binary = "";
+        const bytes = new Uint8Array(buffer);
+        const len = bytes.byteLength;
+        for (let i = 0; i < len; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return window.btoa(binary);
+      }
+
+      // ==========================================
+      // STANDARD CHAT LOGIC (TEXT)
+      // ==========================================
+      function addMessage(
+        content,
+        type = "bot",
+        sources = null,
+        messageId = null,
+      ) {
+        // Add to history
+        if (content !== "error") {
+          conversationHistory.push({
+            role: type === "user" ? "user" : "bot",
+            content: content,
+          });
+        }
+
+        const msgDiv = document.createElement("div");
+        msgDiv.className = `message ${type}`;
+        const time = getFormattedTime();
+
+        const header = document.createElement("div");
+        header.className = "msg-header";
+
+        if (type === "bot") {
+          header.innerHTML = `
+                    <div class="bot-avatar"><i class="material-icons-round">smart_toy</i></div>
+                    <span>مهر پلاس</span>
+                    <span>${time}</span>
+                `;
+        } else {
+          header.innerHTML = `
+                    <div class="user-avatar"><i class="material-icons-round">person</i></div>
+                    <span>شما</span>
+                    <span>${time}</span>
+                `;
+        }
+
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+
+        if (type === "bot" && content !== "error") {
+          bubble.innerHTML = marked.parse(content);
+        } else {
+          bubble.textContent = content;
+          if (content === "error") {
+            bubble.style.color = "#ef4444";
+            bubble.textContent = "خطا در برقراری ارتباط.";
+          }
+        }
+
+        msgDiv.appendChild(header);
+        msgDiv.appendChild(bubble);
+
+        if (type === "bot" && content !== "error") {
+          const btnContainer = document.createElement("div");
+          btnContainer.className = "source-btn-container";
+
+          // Speak Button
+          const speakBtn = document.createElement("button");
+          speakBtn.className = "action-btn";
+          speakBtn.innerHTML =
+            '<i class="material-icons-round" style="font-size: 16px;">volume_up</i>';
+          speakBtn.title = "خواندن متن";
+          speakBtn.onclick = () => speakText(content, speakBtn);
+          btnContainer.appendChild(speakBtn);
+
+          if (sources && sources.length > 0) {
+            const srcBtn = document.createElement("button");
+            srcBtn.className = "action-btn";
+            srcBtn.innerHTML =
+              '<i class="material-icons-round" style="font-size: 16px;">description</i>';
+            srcBtn.onclick = () => showSources(sources);
+            btnContainer.appendChild(srcBtn);
+          }
+          if (messageId) {
+            const likeBtn = document.createElement("button");
+            likeBtn.className = "action-btn";
+            likeBtn.innerHTML =
+              '<i class="material-icons-round" style="font-size: 16px;">thumb_up</i>';
+            likeBtn.onclick = (e) => {
+              e.preventDefault();
+              submitFeedback(messageId, "like", e.currentTarget);
+            };
+            const dislikeBtn = document.createElement("button");
+            dislikeBtn.className = "action-btn";
+            dislikeBtn.innerHTML =
+              '<i class="material-icons-round" style="font-size: 16px;">thumb_down</i>';
+            dislikeBtn.onclick = (e) => {
+              e.preventDefault();
+              submitFeedback(messageId, "dislike", e.currentTarget);
+            };
+            btnContainer.appendChild(likeBtn);
+            btnContainer.appendChild(dislikeBtn);
+          }
+          if (btnContainer.hasChildNodes()) msgDiv.appendChild(btnContainer);
+        }
+        chatMessages.appendChild(msgDiv);
+        scrollToBottom();
+        saveState(); // Save state after adding message
+      }
+
+      async function submitFeedback(messageId, rating, btnElement) {
+        const parent = btnElement.parentElement;
+        parent
+          .querySelectorAll(".action-btn")
+          .forEach((btn) =>
+            btn.classList.remove("active-like", "active-dislike"),
+          );
+        btnElement.classList.add(
+          rating === "like" ? "active-like" : "active-dislike",
+        );
+        try {
+          const baseUrl = API_URL.replace("/chat", "");
+          await fetch(`${baseUrl}/feedback`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message_id: messageId, rating: rating }),
+          });
+        } catch (err) {
+          console.error("Error sending feedback:", err);
+        }
+      }
+
+      function showSources(sources) {
+        modalBody.innerHTML = "";
+        // Sort sources by page number
+        sources.sort((a, b) => a.page - b.page);
+
+        sources.forEach((src) => {
+          const item = document.createElement("div");
+          item.className = "source-item";
+          item.innerHTML = `
+                    <div class="source-page"><i class="material-icons-round" style="font-size: 14px;">article</i>صفحه ${src.page}</div>
+                    <div class="source-text">${src.preview}</div>
+                `;
+          modalBody.appendChild(item);
+        });
+        modal.classList.add("active");
+      }
+
+      function closeModal() {
+        modal.classList.remove("active");
+      }
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest(".header-actions"))
+          menuDropdown.classList.remove("show");
+      });
+
+      function showTyping() {
+        const id = "typing-" + Date.now();
+        const msgDiv = document.createElement("div");
+        msgDiv.className = "message bot";
+        msgDiv.id = id;
+        msgDiv.innerHTML = `
+                <div class="msg-header">
+                    <div class="bot-avatar"><i class="material-icons-round">smart_toy</i></div>
+                    <span>مهر پلاس</span><span>${getFormattedTime()}</span>
+                </div>
+                <div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>
+            `;
+        chatMessages.appendChild(msgDiv);
+        scrollToBottom();
+        return {
+          msgDiv: msgDiv,
+          bubbleContent: msgDiv.querySelector(".msg-bubble"),
+          id: id,
+        };
+      }
+
+      function scrollToBottom() {
+        chatMessages.scrollTo({
+          top: chatMessages.scrollHeight,
+          behavior: "smooth",
+        });
+      }
+      function fillInput(text) {
+        userInput.value = text;
+        handleSend();
+      }
+
+      async function handleSend(shouldSpeak = false) {
+        const text = userInput.value.trim();
+        if (!text) return;
+        addMessage(text, "user");
+        userInput.value = "";
+        const { msgDiv, bubbleContent, id: typingMessageId } = showTyping();
+        let fullAnswer = "";
+        let serverMsgId = null;
+        let sources = [];
+
+        try {
+          const historyToSend = conversationHistory.slice(0, -1).slice(-10);
+          const response = await fetch("http://localhost:8000/chat/stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              question: text,
+              history: historyToSend,
+              api_provider: selectedApi,
+            }),
+          });
+          if (!response.ok) throw new Error("Network Error");
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            const chunk = decoder.decode(value);
+            const lines = chunk.split("\n\n");
+            for (const line of lines) {
+              if (line.startsWith("data: ")) {
+                const dataStr = line.replace("data: ", "").trim();
+                if (dataStr === "[DONE]") break;
+                try {
+                  const data = JSON.parse(dataStr);
+                  if (data.type === "id") {
+                    serverMsgId = data.content;
+                    bubbleContent.innerHTML = "";
+                  } else if (data.type === "chunk") {
+                    fullAnswer += data.content;
+                    bubbleContent.innerHTML = marked.parse(fullAnswer);
+                    scrollToBottom();
+                  } else if (data.type === "sources") {
+                    sources = data.content;
+                  }
+                } catch (e) {}
+              }
+            }
+          }
+          if (fullAnswer) {
+            conversationHistory.push({ role: "bot", content: fullAnswer });
+            saveState(); // Save state after bot answer
+            if (shouldSpeak) speakText(fullAnswer, null);
+          }
+          if (serverMsgId) {
+            const btnContainer = document.createElement("div");
+            btnContainer.className = "source-btn-container";
+
+            // Speak Button
+            const speakBtn = document.createElement("button");
+            speakBtn.className = "action-btn";
+            speakBtn.innerHTML =
+              '<i class="material-icons-round" style="font-size: 16px;">volume_up</i>';
+            speakBtn.title = "خواندن متن";
+            speakBtn.onclick = () => speakText(fullAnswer, speakBtn);
+            btnContainer.appendChild(speakBtn);
+
+            if (sources && sources.length > 0) {
+              const srcBtn = document.createElement("button");
+              srcBtn.className = "action-btn";
+              srcBtn.innerHTML =
+                '<i class="material-icons-round" style="font-size: 16px;">description</i>';
+              srcBtn.onclick = () => showSources(sources);
+              btnContainer.appendChild(srcBtn);
+            }
+            const likeBtn = document.createElement("button");
+            likeBtn.className = "action-btn";
+            likeBtn.innerHTML =
+              '<i class="material-icons-round" style="font-size: 16px;">thumb_up</i>';
+            likeBtn.onclick = (e) => {
+              e.preventDefault();
+              submitFeedback(serverMsgId, "like", e.currentTarget);
+            };
+            const dislikeBtn = document.createElement("button");
+            dislikeBtn.className = "action-btn";
+            dislikeBtn.innerHTML =
+              '<i class="material-icons-round" style="font-size: 16px;">thumb_down</i>';
+            dislikeBtn.onclick = (e) => {
+              e.preventDefault();
+              submitFeedback(serverMsgId, "dislike", e.currentTarget);
+            };
+            btnContainer.appendChild(likeBtn);
+            btnContainer.appendChild(dislikeBtn);
+            msgDiv.appendChild(btnContainer);
+            scrollToBottom();
+          }
+        } catch (err) {
+          console.error(err);
+          bubbleContent.textContent = "متاسفانه مشکلی پیش آمد.";
+          bubbleContent.style.color = "#ef4444";
+        }
+      }
+      sendBtn.addEventListener("click", () => handleSend());
+      userInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          handleSend();
+        }
+      });
+
+      // Initialize API selection
+      selectApi("gapgpt");
+
+      // Restore state on load
+      restoreState();
+    </script>
+  </body>
+</html>

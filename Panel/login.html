@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ورود به پنل مدیریت | مهر پلاس</title>
+    
+    <!-- Font: Vazirmatn -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+    
+    <!-- Tailwind CSS (local build) -->
+    <link href="assets/css/output.css" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+
+    <style>
+        body { font-family: 'Vazirmatn', sans-serif; }
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .dark .glass {
+            background: rgba(24, 24, 27, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.5s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- LOCK ANIMATION KEYFRAMES (Natural Spring) --- */
+        @keyframes shackleSpring {
+            0% { transform: translateY(0) rotate(0); }
+            30% { transform: translateY(-40px) rotate(0); } /* Fast Pop Up */
+            60% { transform: translateY(-35px) rotate(-130deg); } /* Swing Open */
+            80% { transform: translateY(-35px) rotate(-110deg); } /* Bounce */
+            100% { transform: translateY(-35px) rotate(-120deg); } /* Settle */
+        }
+
+        /* Lock Body Custom Style */
+        .lock-shackle {
+            width: 70px;
+            height: 80px;
+            border: 10px solid #9ca3af;
+            border-bottom: none;
+            border-radius: 40px 40px 0 0;
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            margin-left: -35px;
+            z-index: 1;
+            /* Pivot point: Bottom Left Leg */
+            transform-origin: 10px 70px; 
+            transition: border-color 0.2s ease;
+        }
+        .dark .lock-shackle { border-color: #4b5563; }
+        
+        /* The Animation Trigger */
+        .is-unlocked .lock-shackle {
+            border-color: #10b981; /* Green Shackle */
+            animation: shackleSpring 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .lock-body {
+            width: 140px;
+            height: 140px;
+            background: white;
+            border-radius: 50%;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.2);
+            border: 6px solid #e5e7eb;
+            transition: all 0.4s ease;
+        }
+        .dark .lock-body { background: #18181b; border-color: #27272a; }
+
+        .is-unlocked .lock-body {
+            background-color: #10b981; /* FULL GREEN BODY */
+            border-color: #10b981;
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.5); /* Stronger Glow */
+        }
+
+        .keyhole {
+            width: 24px;
+            height: 36px;
+            background: #9ca3af;
+            clip-path: polygon(30% 0%, 70% 0%, 100% 100%, 0% 100%);
+            border-radius: 50% 50% 2px 2px;
+            position: relative;
+            transform-origin: center;
+            transition: all 0.3s ease;
+        }
+        .keyhole::after {
+            content: '';
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 18px;
+            background: inherit;
+            border-radius: 50%;
+        }
+        
+        /* Make keyhole white when lock is green */
+        .is-unlocked .keyhole {
+            background: rgba(255, 255, 255, 0.8); 
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-zinc-950 dark:text-gray-100 h-screen w-screen overflow-hidden flex items-center justify-center relative">
+
+    <!-- Background Decoration -->
+    <div class="absolute inset-0 overflow-hidden z-0">
+        <div class="absolute -top-[30%] -right-[10%] w-[70%] h-[70%] rounded-full bg-primary-login/20 blur-[100px] animate-pulse"></div>
+        <div class="absolute -bottom-[30%] -left-[10%] w-[70%] h-[70%] rounded-full bg-secondary-login/20 blur-[100px] animate-pulse" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Login Card -->
+    <div id="loginCard" class="w-full max-w-md p-8 rounded-2xl shadow-2xl glass z-10 animate-fade-up transition-all duration-500 transform">
+        
+        <div class="flex flex-col items-center mb-8">
+            <div class="w-16 h-16 bg-gradient-to-tr from-primary-login to-secondary-login rounded-2xl flex items-center justify-center shadow-lg mb-4">
+                <i data-lucide="bot" class="w-8 h-8 text-white"></i>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-center">پنل مدیریت مهر پلاس</h1>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mt-2 text-center">خوش آمدید، لطفا وارد شوید</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+            <div class="space-y-2">
+                <label for="username" class="text-sm font-medium block text-gray-700 dark:text-gray-300">نام کاربری</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" id="username" class="w-full pr-10 pl-4 py-3 rounded-xl border border-gray-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 focus:outline-none focus:ring-2 focus:ring-primary-login/50 transition-all text-sm" placeholder="نام کاربری یا ایمیل" required>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <label for="password" class="text-sm font-medium block text-gray-700 dark:text-gray-300">رمز عبور</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <input type="password" id="password" class="w-full pr-10 pl-10 py-3 rounded-xl border border-gray-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50 focus:outline-none focus:ring-2 focus:ring-primary-login/50 transition-all text-sm" placeholder="••••••••" required>
+                    <button type="button" onclick="togglePassword()" class="absolute inset-y-0 left-0 pl-3 flex items-center text-gray-400 hover:text-gray-600 transition-colors">
+                        <i data-lucide="eye" class="w-5 h-5" id="passIcon"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-primary-login to-primary-login/90 text-white font-bold py-3 rounded-xl shadow-lg shadow-primary-login/25 hover:shadow-primary-login/40 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                <span>ورود به حساب</span>
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <p class="text-xs text-gray-400">
+                فراموشی رمز عبور؟ <a href="#" class="text-primary-login hover:underline font-bold">تماس با پشتیبانی</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- MODERN LOCK TRANSITION -->
+    <div id="transitionOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-50/50 dark:bg-zinc-950/50 backdrop-blur-xl transition-all duration-500">
+        
+        <div id="lockContainer" class="relative flex flex-col items-center">
+            
+            <!-- The Shackle (Top of Lock) -->
+            <div class="lock-shackle"></div>
+
+            <!-- The Lock Body -->
+            <div class="lock-body">
+                
+                <!-- Initial Keyhole -->
+                <div id="keyhole" class="keyhole transition-all duration-500"></div>
+
+                <!-- Profile Photo (Hidden initially) -->
+                <div id="profilePhoto" class="absolute inset-1 rounded-full overflow-hidden hidden opacity-0 scale-50 transition-all border-2 border-white dark:border-zinc-900">
+                    <img src="assets/img/31.png" alt="User" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=Admin&background=random'">
+                </div>
+
+                <!-- Success Ring Animation -->
+                <div id="successRing" class="absolute inset-0 rounded-full border-4 border-emerald-500 hidden"></div>
+            </div>
+
+            <div class="mt-16 text-center">
+                <h2 id="statusMessage" class="text-lg font-bold text-gray-500 dark:text-gray-400 transition-colors duration-300">در حال بررسی اعتبار...</h2>
+                <p id="welcomeName" class="text-2xl font-black text-gray-800 dark:text-white mt-2 opacity-0 transform translate-y-4 transition-all duration-500">ادمین سیستم</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toastify JS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+    <script>
+        lucide.createIcons();
+
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+        if (localStorage.getItem('authToken')) {
+            window.location.href = 'index.html';
+        }
+
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('passIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('submitBtn');
+            const loginCard = document.getElementById('loginCard');
+            const overlay = document.getElementById('transitionOverlay');
+            const lockContainer = document.getElementById('lockContainer');
+            const keyhole = document.getElementById('keyhole');
+            const profilePhoto = document.getElementById('profilePhoto');
+            const statusMessage = document.getElementById('statusMessage');
+            const welcomeName = document.getElementById('welcomeName');
+            const successRing = document.getElementById('successRing');
+
+            // Button Loading
+            btn.disabled = true;
+            btn.innerHTML = '<i data-lucide="loader-2" class="w-5 h-5 animate-spin"></i>';
+            lucide.createIcons();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem('authToken', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    welcomeName.innerText = data.user.name;
+
+                    // --- ANIMATION SEQUENCE ---
+                    
+                    // 1. Hide Form
+                    loginCard.style.opacity = '0';
+                    loginCard.style.transform = 'translateY(-20px)';
+                    
+                    setTimeout(() => {
+                        loginCard.classList.add('hidden');
+                        overlay.classList.remove('hidden');
+                        overlay.classList.add('flex');
+                        
+                        // 2. Start Unlocking Animation
+                        setTimeout(() => {
+                            // Trigger Shackle Spring Animation & Color Change
+                            lockContainer.classList.add('is-unlocked');
+                            
+                            // Change Text
+                            statusMessage.innerText = 'دسترسی تایید شد';
+                            statusMessage.classList.remove('text-gray-500');
+                            statusMessage.classList.add('text-emerald-500');
+                            
+                            // 3. Reveal Profile
+                            setTimeout(() => {
+                                // Shrink and Fade out keyhole
+                                keyhole.style.transform = 'scale(0)';
+                                keyhole.style.opacity = '0';
+                                
+                                // Show Profile Photo
+                                profilePhoto.classList.remove('hidden');
+                                void profilePhoto.offsetWidth;
+                                profilePhoto.classList.add('opacity-100', 'scale-100', 'animate-profile-reveal');
+                                
+                                // Success Ring
+                                successRing.classList.remove('hidden');
+                                successRing.classList.add('animate-success-ring');
+                                
+                                // Welcome Text
+                                welcomeName.classList.add('opacity-100', 'translate-y-0');
+
+                                // 4. Redirect
+                                setTimeout(() => {
+                                    window.location.href = 'index.html';
+                                }, 2200);
+
+                            }, 600); // Wait for shackle pop
+
+                        }, 800);
+
+                    }, 400);
+
+                } else {
+                    throw new Error(data.detail || 'نام کاربری یا رمز عبور اشتباه است');
+                }
+
+            } catch (error) {
+                Toastify({
+                    text: error.message,
+                    duration: 3000,
+                    gravity: "top", 
+                    position: "center", 
+                    style: { background: "linear-gradient(to right, #ef4444, #b91c1c)", borderRadius: "10px" }
+                }).showToast();
+                
+                btn.disabled = false;
+                btn.innerHTML = '<span>ورود به حساب</span><i data-lucide="chevron-left" class="w-5 h-5"></i>';
+                lucide.createIcons();
+            }
+        }
+    </script>
+</body>
+</html>

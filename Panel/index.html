@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>مهر پلاس | پنل مدیریت</title>
+
+    <!-- Font: Vazirmatn -->
+    <link
+      href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+
+    <!-- Tailwind CSS (local build) -->
+    <link href="assets/css/output.css" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js -->
+     <script src="https://lib.arvancloud.ir/Chart.js/4.2.1/chart.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <!-- <script src="https://cdn.jsdelivr.net/npm/chart.js"></script> -->
+
+    <!-- Toastify CSS -->
+    <link rel="stylesheet" href="https://lib.arvancloud.ir/toastify-js/1.9.3/toastify.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css"
+    /> -->
+
+    <!-- Tailwind Configuration -->
+    <!-- <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              vazir: ["Vazirmatn", "sans-serif"],
+            },
+            colors: {
+              border: "hsl(var(--border))",
+              input: "hsl(var(--input))",
+              ring: "hsl(var(--ring))",
+              background: "hsl(var(--background))",
+              foreground: "hsl(var(--foreground))",
+              primary: {
+                DEFAULT: "hsl(var(--primary))",
+                foreground: "hsl(var(--primary-foreground))",
+              },
+              secondary: {
+                DEFAULT: "hsl(var(--secondary))",
+                foreground: "hsl(var(--secondary-foreground))",
+              },
+              muted: {
+                DEFAULT: "hsl(var(--muted))",
+                foreground: "hsl(var(--muted-foreground))",
+              },
+              accent: {
+                DEFAULT: "hsl(var(--accent))",
+                foreground: "hsl(var(--accent-foreground))",
+              },
+              card: {
+                DEFAULT: "hsl(var(--card))",
+                foreground: "hsl(var(--card-foreground))",
+              },
+            },
+            animation: {
+              "fade-in": "fadeIn 0.3s ease-out",
+              "slide-in": "slideIn 0.2s ease-out",
+              "gradient-xy": "gradient-xy 3s ease infinite",
+            },
+            keyframes: {
+              fadeIn: {
+                "0%": { opacity: "0" },
+                "100%": { opacity: "1" },
+              },
+              slideIn: {
+                "0%": { transform: "translateY(10px)", opacity: "0" },
+                "100%": { transform: "translateY(0)", opacity: "1" },
+              },
+              "gradient-xy": {
+                "0%, 100%": {
+                  "background-size": "200% 200%",
+                  "background-position": "left center",
+                },
+                "50%": {
+                  "background-size": "200% 200%",
+                  "background-position": "right center",
+                },
+              },
+            },
+          },
+        },
+      };
+    </script> -->
+
+    <!-- Custom CSS Variables -->
+    <!-- Local styles are compiled from assets/css/input.css into assets/css/output.css -->
+
+  </head>
+  <body
+    class="h-screen flex overflow-hidden selection:bg-primary selection:text-primary-foreground"
+  >
+    <!-- Mobile Overlay -->
+    <div
+      id="mobile-overlay"
+      class="fixed inset-0 bg-black/50 z-[45] hidden lg:hidden backdrop-blur-sm transition-opacity"
+      onclick="toggleSidebarMobile()"
+    ></div>
+
+    <!-- SIDEBAR -->
+    <!-- Added right-0 for RTL absolute positioning on mobile -->
+    <aside
+      id="sidebar"
+      class="bg-card border-l border-border h-full flex flex-col fixed inset-y-0 right-0 lg:relative z-50 w-64 translate-x-full lg:translate-x-0 shadow-2xl lg:shadow-none transition-all duration-300"
+    >
+      <!-- Header / Logo -->
+      <div
+        class="h-16 flex items-center px-6 border-b border-border overflow-hidden whitespace-nowrap"
+      >
+        <div class="flex items-center gap-3">
+          <div
+            class="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center shrink-0 shadow-lg shadow-primary/20"
+          >
+            <i data-lucide="bot" class="w-5 h-5"></i>
+          </div>
+          <span class="font-bold text-lg tracking-tight sidebar-text"
+            >مهر پلاس</span
+          >
+          <!-- Mobile Close Button -->
+          <button onclick="toggleSidebarMobile()" class="mr-auto lg:hidden text-muted-foreground">
+             <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="flex-1 py-6 px-3 space-y-1 overflow-y-auto">
+        <button
+          onclick="switchTab('dashboard', this)"
+          class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium bg-accent text-accent-foreground transition-all duration-200 hover:translate-x-1"
+        >
+          <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text">داشبورد</span>
+        </button>
+        <button
+          onclick="switchTab('knowledge', this)"
+          class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all duration-200 hover:translate-x-1"
+        >
+          <i data-lucide="database" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text">پایگاه دانش</span>
+        </button>
+        <button
+          onclick="switchTab('analytics', this)"
+          class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all duration-200 hover:translate-x-1"
+        >
+          <i data-lucide="bar-chart-3" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text">تاریخچه و آمار</span>
+        </button>
+        <button
+          onclick="switchTab('monitor', this)"
+          class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all duration-200 hover:translate-x-1"
+        >
+          <i data-lucide="activity" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text">مانیتورینگ سیستم</span>
+        </button>
+        <button
+          onclick="switchTab('settings', this)"
+          class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-all duration-200 hover:translate-x-1"
+        >
+          <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text">تنظیمات</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col h-full relative w-full bg-background/50 min-w-0">
+      <!-- HEADER -->
+      <header
+        class="h-16 border-b border-border glass flex items-center px-4 md:px-8 justify-between shrink-0 transition-colors duration-300"
+      >
+        <div class="flex items-center gap-3 md:gap-4">
+          <!-- Mobile Sidebar Toggle -->
+          <button
+            onclick="toggleSidebarMobile()"
+            class="p-2 -mr-2 text-muted-foreground lg:hidden hover:text-foreground transition-colors"
+          >
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+
+          <!-- Sidebar Toggle (Desktop) -->
+          <button
+            onclick="toggleSidebar()"
+            class="p-2 -mr-2 text-muted-foreground hidden lg:flex hover:text-foreground transition-colors"
+          >
+            <!-- Replaced image with lucide icon for better responsiveness/loading -->
+             <i data-lucide="panel-right-close" class="w-5 h-5 transform"></i>
+          </button>
+
+          <div class="flex flex-col">
+            <span
+              class="font-bold text-sm md:text-base hidden md:block"
+              id="page-title"
+              >داشبورد مدیریتی</span
+            >
+            <span class="text-xs text-muted-foreground hidden md:block"
+              >خوش آمدید، ادمین سیستم</span
+            >
+          </div>
+          <span class="font-bold text-base lg:hidden">مهر پلاس</span>
+        </div>
+
+        <!-- Right Side Actions -->
+        <div class="flex items-center gap-1.5 md:gap-3">
+          <!-- Theme Toggle -->
+          <button
+            onclick="toggleTheme()"
+            id="theme-toggle"
+            class="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors focus:outline-none"
+          >
+            <i data-lucide="moon" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Notifications Dropdown -->
+          <div class="relative group" id="notification-wrapper">
+            <button
+              onclick="toggleNotifications(event)"
+              class="p-2 rounded-full hover:bg-accent text-muted-foreground hover:text-foreground transition-colors relative focus:outline-none"
+            >
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span
+                id="notification-badge"
+                class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full animate-pulse hidden"
+              ></span>
+            </button>
+
+            <!-- Dropdown Content -->
+            <div
+              id="notification-dropdown"
+              class="hidden absolute left-0 mt-2 w-72 md:w-80 bg-card border border-border rounded-xl shadow-lg z-50 origin-top-left animate-slide-in"
+            >
+              <div
+                class="p-4 border-b border-border flex justify-between items-center"
+              >
+                <span class="font-semibold text-sm">اعلان‌ها</span>
+                <span id="notification-count" class="text-xs text-muted-foreground">۰ جدید</span>
+              </div>
+              <div id="notification-list" class="max-h-[300px] overflow-y-auto">
+                <!-- Items will be injected here -->
+              </div>
+              <div class="p-2 text-center border-t border-border">
+                <button onclick="clearNotifications()" class="text-xs text-primary hover:underline">
+                  حذف اعلان ها
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Dropdown -->
+          <div class="relative" id="profile-wrapper">
+            <button
+              onclick="toggleProfile(event)"
+              class="flex items-center gap-3 pl-0 md:pl-0 border-l-0 md:border-l border-border md:ml-0 focus:outline-none group"
+            >
+              <div class="text-left hidden md:block px-3">
+                <p
+                  class="text-sm font-medium leading-none group-hover:text-primary transition-colors"
+                >
+                  ادمین سیستم
+                </p>
+                <p class="text-xs text-muted-foreground mt-1">
+                  admin@mehr.plus
+                </p>
+              </div>
+              <div class="relative ml-2 md:ml-0">
+                <div
+                  class="absolute inset-0 bg-primary/20 rounded-full animate-ping scale-75"
+                ></div>
+                <div
+                  class="w-9 h-9 rounded-full bg-accent border border-border shrink-0 relative z-10 overflow-hidden group-hover:ring-2 ring-primary/30 transition-all"
+                >
+                  <img
+                    src="assets/img/31.png"
+                    alt="Admin Avatar"
+                    class="w-full h-full object-cover"
+                    onerror="this.src='https://ui-avatars.com/api/?name=Admin+System&background=random'"
+                  />
+                </div>
+              </div>
+            </button>
+
+            <!-- Dropdown Content -->
+            <div
+              id="profile-dropdown"
+              class="hidden absolute left-0 mt-2 w-56 bg-card border border-border rounded-xl shadow-lg z-50 origin-top-left animate-slide-in"
+            >
+              <div class="p-2 space-y-1">
+                <div class="px-2 py-2 md:hidden border-b border-border mb-1">
+                  <p class="text-sm font-medium">ادمین سیستم</p>
+                  <p class="text-xs text-muted-foreground">admin@mehr.plus</p>
+                </div>
+
+                <button
+                  onclick="switchTab('profile', null)"
+                  class="w-full flex items-center gap-2 px-2 py-2 text-sm rounded-md hover:bg-accent hover:text-accent-foreground transition-colors text-right"
+                >
+                  <i
+                    data-lucide="user"
+                    class="w-4 h-4 text-muted-foreground"
+                  ></i>
+                  <span>پروفایل من</span>
+                </button>
+              </div>
+              <div class="h-px bg-border my-1"></div>
+              <div class="p-2">
+                <button
+                  onclick="openLogoutModal()"
+                  class="w-full flex items-center gap-2 px-2 py-2 text-sm rounded-md hover:bg-destructive/10 text-destructive hover:text-destructive transition-colors text-right"
+                >
+                  <i data-lucide="log-out" class="w-4 h-4"></i>
+                  <span>خروج از حساب</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Content Area -->
+      <div class="flex-1 overflow-y-auto p-4 md:p-8">
+        <!-- 1. DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <h2 class="text-2xl md:text-3xl font-bold tracking-tight">داشبورد</h2>
+          </div>
+
+          <!-- Stats Grid -->
+          <!-- Responsive grid: 1 col mobile, 2 cols tablet, 4 cols desktop -->
+          <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 hover:shadow-md transition-shadow"
+            >
+              <div class="flex flex-row items-center justify-between pb-2">
+                <h3
+                  class="tracking-tight text-sm font-medium text-muted-foreground"
+                >
+                  تعداد اسناد
+                </h3>
+                <i
+                  data-lucide="files"
+                  class="h-4 w-4 text-muted-foreground"
+                ></i>
+              </div>
+              <div id="stat-doc-count" class="text-2xl font-bold">0</div>
+              <p class="text-xs text-muted-foreground mt-1">فایل‌های PDF موجود</p>
+            </div>
+            <div
+              class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 hover:shadow-md transition-shadow"
+            >
+              <div class="flex flex-row items-center justify-between pb-2">
+                <h3
+                  class="tracking-tight text-sm font-medium text-muted-foreground"
+                >
+                  تعداد وکتورها
+                </h3>
+                <i
+                  data-lucide="layers"
+                  class="h-4 w-4 text-muted-foreground"
+                ></i>
+              </div>
+              <div id="stat-vector-count" class="text-2xl font-bold">0</div>
+              <p class="text-xs text-muted-foreground mt-1">
+                ChromaDB ایندکس شده
+              </p>
+            </div>
+            <div
+              class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 hover:shadow-md transition-shadow"
+            >
+              <div class="flex flex-row items-center justify-between pb-2">
+                <h3
+                  class="tracking-tight text-sm font-medium text-muted-foreground"
+                >
+                  وضعیت سیستم
+                </h3>
+                <i
+                  data-lucide="activity"
+                  id="status-icon"
+                  class="h-4 w-4 text-emerald-500"
+                ></i>
+              </div>
+              <div
+                id="status-badge"
+                class="text-2xl font-bold text-emerald-600 dark:text-emerald-400"
+              >
+                آنلاین
+              </div>
+              <p id="status-desc" class="text-xs text-muted-foreground mt-1">
+                API فعال است
+              </p>
+            </div>
+            <div
+              class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 hover:shadow-md transition-shadow"
+            >
+              <div class="flex flex-row items-center justify-between pb-2">
+                <h3
+                  class="tracking-tight text-sm font-medium text-muted-foreground"
+                >
+                  میانگین پاسخ‌دهی
+                </h3>
+                <i
+                  data-lucide="timer"
+                  class="h-4 w-4 text-muted-foreground"
+                ></i>
+              </div>
+              <div id="stat-avg-time" class="text-2xl font-bold">1.2s</div>
+              <p class="text-xs text-muted-foreground mt-1">سرعت پردازش فعلی</p>
+            </div>
+          </div>
+
+          <!-- Chart Section -->
+          <div
+            class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-4 md:p-6"
+          >
+            <div class="flex flex-col space-y-1.5 mb-4">
+              <h3 class="font-semibold leading-none tracking-tight">
+                تعداد درخواست‌های روزانه
+              </h3>
+              <p class="text-sm text-muted-foreground">
+                نمودار تعامل کاربران در ۷ روز گذشته
+              </p>
+            </div>
+            <div class="h-[250px] md:h-[300px] w-full relative">
+              <canvas id="dashboardChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. KNOWLEDGE BASE TAB -->
+        <div
+          id="knowledge"
+          class="tab-content hidden space-y-6 animate-fade-in"
+        >
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-2xl md:text-3xl font-bold tracking-tight">پایگاه دانش</h2>
+              <p class="text-muted-foreground mt-1 text-sm">
+                مدیریت فایل‌های PDF برای تولید پاسخ (RAG)
+              </p>
+            </div>
+            <button
+              id="manual-process-btn"
+              onclick="manualProcess()"
+              class="w-full sm:w-auto bg-secondary text-secondary-foreground hover:bg-secondary/80 h-9 px-4 py-2 rounded-md text-sm font-medium shadow-sm transition-colors border border-border flex items-center justify-center gap-2"
+            >
+              <i data-lucide="refresh-cw" id="process-icon" class="w-4 h-4"></i>
+              <span id="process-text">پردازش دستی</span>
+            </button>
+          </div>
+
+          <div
+            onclick="document.getElementById('file-input').click()"
+            class="border-2 border-dashed border-border rounded-xl p-6 md:p-10 text-center hover:bg-accent/50 transition-colors cursor-pointer group relative"
+          >
+            <input type="file" id="file-input" class="hidden" multiple accept=".pdf" onchange="uploadFiles(this.files)" />
+            <div class="flex flex-col items-center gap-2">
+              <div
+                class="p-4 rounded-full bg-accent group-hover:bg-background transition-colors shadow-sm"
+              >
+                <i
+                  data-lucide="upload-cloud"
+                  class="w-8 h-8 text-muted-foreground group-hover:text-primary transition-colors"
+                ></i>
+              </div>
+              <h3 class="text-base md:text-lg font-semibold">فایل‌ها را اینجا رها کنید یا کلیک کنید</h3>
+              <p class="text-xs md:text-sm text-muted-foreground">
+                پشتیبانی از فرمت PDF تا حجم 10 مگابایت
+              </p>
+            </div>
+          </div>
+
+          <div
+            class="rounded-xl border border-border bg-card shadow-sm overflow-hidden"
+          >
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-right whitespace-nowrap md:whitespace-normal">
+                <thead class="bg-muted/50 border-b border-border">
+                  <tr>
+                    <th class="p-4 font-medium text-muted-foreground">
+                      نام فایل
+                    </th>
+                    <th class="p-4 font-medium text-muted-foreground">وضعیت</th>
+                    <th class="p-4 font-medium text-muted-foreground">تاریخ</th>
+                    <th class="p-4 font-medium text-muted-foreground">حجم</th>
+                    <th class="p-4 font-medium text-muted-foreground text-left">
+                      عملیات
+                    </th>
+                  </tr>
+                </thead>
+                <tbody
+                  id="file-table-body"
+                  class="divide-y divide-border"
+                ></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ANALYTICS TAB -->
+        <div
+          id="analytics"
+          class="tab-content hidden space-y-6 animate-fade-in"
+        >
+          <div
+            class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+          >
+            <h2 class="text-2xl md:text-3xl font-bold tracking-tight">
+              تاریخچه و بازخوردها
+            </h2>
+            <div
+              class="flex items-center gap-2 bg-card p-1 rounded-lg border border-border shadow-sm w-full sm:w-auto"
+            >
+              <button
+                class="flex-1 sm:flex-none px-3 py-1 text-xs font-medium bg-primary text-primary-foreground rounded-md shadow"
+              >
+                همه
+              </button>
+              <button
+                class="flex-1 sm:flex-none px-3 py-1 text-xs font-medium text-muted-foreground hover:bg-accent rounded-md transition-colors"
+              >
+                بازخورد منفی
+              </button>
+            </div>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-3">
+            <div
+              class="lg:col-span-2 rounded-xl border border-border bg-card shadow-sm overflow-hidden"
+            >
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm text-right whitespace-nowrap md:whitespace-normal">
+                  <thead class="bg-muted/50 border-b border-border">
+                    <tr>
+                      <th class="p-4 font-medium text-muted-foreground w-1/3">
+                        پرسش کاربر
+                      </th>
+                      <th class="p-4 font-medium text-muted-foreground w-1/3">
+                        پاسخ بات
+                      </th>
+                      <th class="p-4 font-medium text-muted-foreground">
+                        بازخورد
+                      </th>
+                      <th
+                        class="p-4 font-medium text-muted-foreground text-left"
+                      >
+                        زمان
+                      </th>
+                      <th
+                        class="p-4 font-medium text-muted-foreground text-left"
+                      >
+                        عملیات
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody
+                    id="chat-table-body"
+                    class="divide-y divide-border"
+                  ></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div
+              class="rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col"
+            >
+              <h3 class="font-semibold mb-4 text-sm">وضعیت رضایت کاربران</h3>
+              <div class="flex-1 relative min-h-[200px]">
+                <canvas id="feedbackChart"></canvas>
+              </div>
+              <div class="mt-4 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center gap-2"
+                    ><div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                    مثبت</span
+                  >
+                  <span class="font-bold">75%</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center gap-2"
+                    ><div class="w-3 h-3 rounded-full bg-red-500"></div>
+                    منفی</span
+                  >
+                  <span class="font-bold">15%</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="flex items-center gap-2"
+                    ><div class="w-3 h-3 rounded-full bg-zinc-300"></div>
+                    بدون نظر</span
+                  >
+                  <span class="font-bold">10%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. MONITOR TAB -->
+        <div id="monitor" class="tab-content hidden space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <h2 class="text-2xl md:text-3xl font-bold tracking-tight">مانیتورینگ سیستم</h2>
+
+            <!-- System Toggle -->
+            <div
+              class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-3 bg-card border border-border px-4 py-2 rounded-xl shadow-sm"
+            >
+              <div class="text-left">
+                <p
+                  class="text-[10px] text-muted-foreground uppercase font-bold"
+                >
+                  System Power
+                </p>
+                <p class="text-xs font-medium" id="system-status-text">
+                  سیستم فعال است
+                </p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  id="system-toggle"
+                  class="sr-only peer"
+                  checked
+                  onchange="handleSystemToggle(this)"
+                />
+                <div
+                  class="w-11 h-6 bg-zinc-200 peer-focus:outline-none rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500"
+                ></div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2">
+            <div class="rounded-xl border border-border bg-card p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-semibold text-sm">CPU Usage</h3>
+                <span class="text-xs text-muted-foreground"
+                  >Core i7 Server</span
+                >
+              </div>
+              <div class="text-3xl font-bold mb-2" id="cpu-value">24%</div>
+              <div class="h-2 w-full bg-secondary rounded-full overflow-hidden">
+                <div
+                  id="cpu-bar"
+                  class="h-full bg-primary w-[24%] rounded-full shadow-[0_0_10px_rgba(var(--primary),0.5)] transition-all duration-1000"
+                ></div>
+              </div>
+            </div>
+            <div class="rounded-xl border border-border bg-card p-6 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-semibold text-sm">RAM Usage</h3>
+                <span class="text-xs text-muted-foreground">3.2GB / 16GB</span>
+              </div>
+              <div class="text-3xl font-bold mb-2" id="ram-value">18%</div>
+              <div class="h-2 w-full bg-secondary rounded-full overflow-hidden">
+                <div
+                  id="ram-bar"
+                  class="h-full bg-primary w-[18%] rounded-full shadow-[0_0_10px_rgba(var(--primary),0.5)] transition-all duration-1000"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="rounded-xl bg-[#09090b] p-4 shadow-lg border border-zinc-800 font-mono text-sm overflow-hidden flex flex-col h-[400px]"
+          >
+            <div
+              class="flex items-center gap-2 border-b border-zinc-800 pb-2 mb-2"
+            >
+              <div class="w-3 h-3 rounded-full bg-red-500"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+              <div class="w-3 h-3 rounded-full bg-green-500"></div>
+              <span class="text-zinc-500 text-xs ml-2">logs — bash</span>
+            </div>
+            <div
+              id="terminal-content"
+              class="flex-1 overflow-y-auto text-emerald-500 space-y-1 p-2"
+            ></div>
+          </div>
+        </div>
+
+        <!-- 5. SETTINGS TAB -->
+        <div id="settings" class="tab-content hidden space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <h2 class="text-2xl md:text-3xl font-bold tracking-tight">تنظیمات سیستم</h2>
+            <button
+              onclick="saveSettings()"
+              class="w-full sm:w-auto justify-center bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-6 rounded-lg text-sm font-medium shadow-md transition-all flex items-center gap-2"
+            >
+              <i data-lucide="save" class="w-4 h-4"></i>
+              ذخیره تغییرات
+            </button>
+          </div>
+
+          <div class="grid gap-6 grid-cols-1 lg:grid-cols-2">
+            <!-- Card 1: AI Configuration -->
+            <div
+              class="rounded-xl border border-border bg-card shadow-sm h-fit"
+            >
+              <div class="p-6 border-b border-border flex items-center gap-3">
+                <div class="p-2 bg-primary/10 text-primary rounded-lg">
+                  <i data-lucide="brain-circuit" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-base">پیکربندی هوش مصنوعی</h3>
+                  <p class="text-xs text-muted-foreground">
+                    انتخاب مدل و تعیین رفتار دستیار
+                  </p>
+                </div>
+              </div>
+              <div class="p-6 space-y-6">
+                <div class="space-y-2">
+                  <label class="text-sm font-medium"
+                    >سرویس‌دهنده (Provider)</label
+                  >
+                  <select
+                    class="flex h-10 w-full rounded-md border border-input bg-card text-foreground px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors"
+                  >
+                    <option value="liara">Liara AI (سریع و بهینه)</option>
+                    <option value="local">Local LLM (اجرای روی سرور شخصی)</option>
+                    <option value="google">Google Gemini (پیشرفته)</option>
+                    <option value="openrouter">OpenRouter</option>
+                  </select>
+                </div>
+
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between">
+                    <label class="text-sm font-medium"
+                      >دستورالعمل سیستم (System Prompt)</label
+                    >
+                    <span
+                      class="text-[10px] text-muted-foreground bg-accent px-2 py-0.5 rounded-full"
+                      >حیاتی</span
+                    >
+                  </div>
+                  <textarea
+                    class="flex min-h-[250px] w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-y leading-relaxed"
+                    placeholder="شما یک دستیار هوشمند هستید..."
+                  >
+شما دستیار هوشمند "مهر پلاس" هستید. وظیفه شما پاسخگویی به سوالات کاربران بر اساس اسناد ارائه شده است. همیشه با احترام پاسخ دهید و از اطلاعات خارج از اسناد استفاده نکنید.</textarea
+                  >
+                  <p class="text-[11px] text-muted-foreground text-justify">
+                    این متن شخصیت، لحن و محدودیت‌های بات را تعیین می‌کند.
+                    تغییرات در این بخش تاثیر مستقیم بر کیفیت پاسخ‌ها دارد.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="space-y-6">
+              <!-- Card 2: Auth -->
+              <div class="rounded-xl border border-border bg-card shadow-sm">
+                <div class="p-6 border-b border-border flex items-center gap-3">
+                  <div
+                    class="p-2 bg-amber-500/10 text-amber-600 dark:text-amber-500 rounded-lg"
+                  >
+                    <i data-lucide="key" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-base">اعتبار سنجی</h3>
+                    <p class="text-xs text-muted-foreground">
+                      کلیدهای دسترسی به سرویس‌ها
+                    </p>
+                  </div>
+                </div>
+                <div class="p-6 space-y-4">
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium">API Key</label>
+                    <div class="relative group">
+                      <input
+                        type="password"
+                        id="api-key-input"
+                        value="sk-xxxxxxxxxxxxxxxxxxxx"
+                        class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring pr-10 font-mono tracking-wide transition-colors group-hover:border-primary/50"
+                      />
+                      <button
+                        onclick="togglePassword('api-key-input')"
+                        class="absolute left-2 top-2 text-muted-foreground hover:text-foreground p-0.5 rounded transition-colors"
+                      >
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                    <p class="text-[10px] text-muted-foreground">
+                      کلید API را هرگز با کسی به اشتراک نگذارید.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 3: Network -->
+              <div class="rounded-xl border border-border bg-card shadow-sm">
+                <div class="p-6 border-b border-border flex items-center gap-3">
+                  <div
+                    class="p-2 bg-blue-500/10 text-blue-600 dark:text-blue-500 rounded-lg"
+                  >
+                    <i data-lucide="link" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-base">اتصالات شبکه</h3>
+                    <p class="text-xs text-muted-foreground">
+                      آدرس سرورها و اندپوینت‌ها
+                    </p>
+                  </div>
+                </div>
+                <div class="p-6 space-y-4">
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium"
+                      >آدرس اندپوینت (Base URL)</label
+                    >
+                    <input
+                      type="text"
+                      id="base-url-input"
+                      value="https://ai.liara.ir/api/v1"
+                      class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-mono text-xs"
+                      dir="ltr"
+                    />
+                    <p class="text-[10px] text-muted-foreground">
+                      مورد نیاز برای Liara (مثال:
+                      https://ai.liara.ir/api/unique-id/v1)
+                    </p>
+                  </div>
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium"
+                      >آدرس مدل محلی (Local URL)</label
+                    >
+                    <input
+                      type="text"
+                      id="local-url-input"
+                      placeholder="http://localhost:11434/v1"
+                      class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-mono text-xs"
+                      dir="ltr"
+                    />
+                  </div>
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium"
+                      >نام مدل محلی (Local Model)</label
+                    >
+                    <input
+                      type="text"
+                      id="local-model-input"
+                      placeholder="llama3"
+                      class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-mono text-xs"
+                      dir="ltr"
+                    />
+                  </div>
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium"
+                      >مدل اپن‌روتر (OpenRouter Model)</label
+                    >
+                    <input
+                      type="text"
+                      id="openrouter-model-input"
+                      placeholder="meta-llama/llama-3.1-8b-instruct:free"
+                      class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-mono text-xs"
+                      dir="ltr"
+                    />
+                  </div>
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium"
+                      >آدرس پایگاه داده (ChromaDB)</label
+                    >
+                    <div class="flex gap-2">
+                      <input
+                        type="text"
+                        value="http://localhost:8000"
+                        class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring font-mono text-xs"
+                        dir="ltr"
+                      />
+                      <div
+                        class="flex items-center justify-center w-10 h-10 rounded-md bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 shadow-sm"
+                        title="Connected"
+                      >
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <!-- 6. PROFILE TAB (Settings Style - Cleaned) -->
+      <div id="profile" class="tab-content hidden space-y-6 animate-fade-in">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <h2 class="text-2xl md:text-3xl font-bold tracking-tight">تنظیمات حساب کاربری</h2>
+            <button
+              onclick="saveProfile()"
+              class="w-full sm:w-auto justify-center bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-6 rounded-lg text-sm font-medium shadow-md transition-all flex items-center gap-2"
+            >
+              <i data-lucide="save" class="w-4 h-4"></i>
+              ذخیره تغییرات
+            </button>
+          </div>
+
+          <div class="grid gap-6 grid-cols-1 lg:grid-cols-2">
+            <!-- Left Column: Personal Info -->
+            <div class="rounded-xl border border-border bg-card shadow-sm h-fit">
+              <div class="p-6 border-b border-border flex items-center gap-3">
+                <div class="p-2 bg-primary/10 text-primary rounded-lg">
+                  <i data-lucide="user-cog" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-base">اطلاعات شخصی</h3>
+                  <p class="text-xs text-muted-foreground">
+                    مشخصات فردی و تصویر پروفایل
+                  </p>
+                </div>
+              </div>
+              <div class="p-6 space-y-6">
+                <!-- Avatar -->
+                <div class="flex items-center gap-4 p-4 bg-accent/30 rounded-lg border border-border/50">
+                    <div class="relative group shrink-0">
+                        <div class="w-16 h-16 rounded-full bg-card border-2 border-border overflow-hidden">
+                            <img src="assets/img/31.png" alt="Profile" class="w-full h-full object-cover" onerror="this.src='https://ui-avatars.com/api/?name=Admin+System&background=random'">
+                        </div>
+                        <button class="absolute bottom-0 right-0 p-1 bg-primary text-primary-foreground rounded-full shadow-md hover:scale-110 transition-transform" title="تغییر عکس">
+                            <i data-lucide="camera" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-sm">ادمین سیستم</h4>
+                        <p class="text-xs text-muted-foreground mt-0.5">مدیر کل (Super Admin)</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium">نام</label>
+                    <input
+                      type="text"
+                      value="ادمین سیستم"
+                      class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <label class="text-sm font-medium">آدرس ایمیل</label>
+                  <div class="relative">
+                     <input
+                      type="email"
+                      value="admin@mehr.plus"
+                      class="flex h-10 w-full rounded-md border border-input bg-muted/50 text-muted-foreground px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors"
+                      disabled
+                    />
+                    <i data-lucide="lock" class="absolute left-3 top-3 w-4 h-4 text-muted-foreground/50"></i>
+                  </div>
+                  <p class="text-[10px] text-muted-foreground">
+                    تغییر ایمیل سازمانی نیازمند تایید مدیریت است.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="space-y-6">
+              <!-- Card 2: Security -->
+              <div class="rounded-xl border border-border bg-card shadow-sm">
+                <div class="p-6 border-b border-border flex items-center gap-3">
+                  <div class="p-2 bg-amber-500/10 text-amber-600 dark:text-amber-500 rounded-lg">
+                    <i data-lucide="shield" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-base">امنیت حساب</h3>
+                    <p class="text-xs text-muted-foreground">
+                      رمز عبور
+                    </p>
+                  </div>
+                </div>
+                <div class="p-6 space-y-4">
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium">رمز عبور فعلی</label>
+                    <input
+                      type="password"
+                      placeholder="••••••••"
+                      class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors"
+                    />
+                  </div>
+                  <div class="space-y-2">
+                    <label class="text-sm font-medium">رمز عبور جدید</label>
+                    <input
+                      type="password"
+                      class="flex h-10 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring transition-colors"
+                    />
+                  </div>
+                  <button class="w-full bg-secondary hover:bg-secondary/80 text-secondary-foreground h-9 rounded-md text-sm font-medium transition-colors border border-border mt-2">
+                      تغییر رمز عبور
+                  </button>
+                </div>
+              </div>
+
+              <!-- Card 3: Sessions -->
+              <div class="rounded-xl border border-border bg-card shadow-sm">
+                <div class="p-6 border-b border-border flex items-center gap-3">
+                  <div class="p-2 bg-blue-500/10 text-blue-600 dark:text-blue-500 rounded-lg">
+                    <i data-lucide="history" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-bold text-base">نشست‌های فعال</h3>
+                    <p class="text-xs text-muted-foreground">
+                      دستگاه‌های متصل به حساب
+                    </p>
+                  </div>
+                </div>
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 flex items-center justify-center">
+                                <i data-lucide="laptop" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium">Windows - Chrome</p>
+                                <p class="text-[10px] text-emerald-500">نشست فعلی</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-muted-foreground">تهران</span>
+                    </div>
+
+                    <div class="h-px bg-border"></div>
+
+                    <div class="flex items-center justify-between opacity-60">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-500 flex items-center justify-center">
+                                <i data-lucide="smartphone" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium">iPhone 13</p>
+                                <p class="text-[10px] text-muted-foreground">۲ روز پیش</p>
+                            </div>
+                        </div>
+                        <button class="text-xs text-red-500 hover:underline">خروج</button>
+                    </div>
+                </div>
+              </div>
+            </div>
+          </div>
+      </div>
+      </div>
+    </main>
+
+    <!-- DELETE CONFIRMATION MODAL -->
+    <div
+      id="delete-modal"
+      class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+    >
+      <!-- Backdrop -->
+      <div
+        class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+        onclick="closeModals()"
+      ></div>
+      <!-- Content -->
+      <div
+        class="relative bg-card w-full max-w-sm p-6 rounded-xl shadow-2xl border border-border scale-95 opacity-0 modal-content animate-slide-in"
+      >
+        <div class="flex flex-col items-center text-center">
+          <div
+            class="w-12 h-12 rounded-full bg-red-100 dark:bg-red-900/30 text-red-600 flex items-center justify-center mb-4"
+          >
+            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+          </div>
+          <h3 id="delete-modal-title" class="text-lg font-bold mb-2">حذف فایل</h3>
+          <p id="delete-modal-desc" class="text-sm text-muted-foreground mb-6">
+            آیا مطمئن هستید که می‌خواهید این فایل را حذف کنید؟ این عملیات
+            غیرقابل بازگشت است.
+          </p>
+          <div class="flex gap-3 w-full">
+            <button
+              onclick="closeModals()"
+              class="flex-1 px-4 py-2 rounded-lg border border-border hover:bg-accent text-sm font-medium transition-colors"
+            >
+              انصراف
+            </button>
+            <button
+              onclick="confirmDelete()"
+              class="flex-1 px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium transition-colors shadow-lg shadow-red-500/20"
+            >
+              بله، حذف کن
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW LOGS MODAL -->
+    <div
+      id="view-modal"
+      class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+    >
+      <!-- Backdrop -->
+      <div
+        class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+        onclick="closeModals()"
+      ></div>
+      <!-- Content -->
+      <div
+        class="relative bg-card w-full max-w-2xl p-6 rounded-xl shadow-2xl border border-border scale-95 opacity-0 modal-content animate-slide-in flex flex-col max-h-[90vh]"
+      >
+        <div
+          class="flex items-center justify-between mb-4 border-b border-border pb-4"
+        >
+          <div class="flex items-center gap-3">
+            <div class="p-2 bg-primary/10 rounded-lg text-primary">
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold" id="view-modal-title">
+                جزئیات فایل
+              </h3>
+              <p class="text-xs text-muted-foreground" id="view-modal-id">
+                ID: #928374
+              </p>
+            </div>
+          </div>
+          <button
+            onclick="closeModals()"
+            class="text-muted-foreground hover:text-foreground"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 overflow-y-auto flex-1 pr-2">
+          <!-- Metadata -->
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="bg-accent/50 p-3 rounded-lg border border-border">
+              <span class="text-muted-foreground block text-xs mb-1"
+                >تعداد چانک‌ها</span
+              >
+              <span class="font-bold">128 Chunk</span>
+            </div>
+            <div class="bg-accent/50 p-3 rounded-lg border border-border">
+              <span class="text-muted-foreground block text-xs mb-1"
+                >مدل امبدینگ</span
+              >
+              <span class="font-bold">text-embedding-3-small</span>
+            </div>
+          </div>
+
+          <!-- Log Console -->
+          <div>
+            <h4 class="text-sm font-semibold mb-2">لاگ‌های پردازش</h4>
+            <div
+              class="bg-[#09090b] p-4 rounded-lg border border-zinc-800 font-mono text-xs text-zinc-300 h-64 overflow-y-auto space-y-2"
+              id="view-modal-logs"
+            >
+              <!-- Logs injected via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW CHAT MODAL -->
+    <div
+      id="view-chat-modal"
+      class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+    >
+      <!-- Backdrop -->
+      <div
+        class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+        onclick="closeModals()"
+      ></div>
+      <!-- Content -->
+      <div
+        class="relative bg-card w-full max-w-2xl p-6 rounded-xl shadow-2xl border border-border scale-95 opacity-0 modal-content animate-slide-in flex flex-col max-h-[90vh]"
+      >
+        <div
+          class="flex items-center justify-between mb-4 border-b border-border pb-4"
+        >
+          <div class="flex items-center gap-3">
+            <div class="p-2 bg-primary/10 rounded-lg text-primary">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold">جزئیات گفتگو</h3>
+              <p class="text-xs text-muted-foreground" id="view-chat-date">
+                
+              </p>
+            </div>
+          </div>
+          <button
+            onclick="closeModals()"
+            class="text-muted-foreground hover:text-foreground"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="space-y-4 overflow-y-auto flex-1 pr-2">
+          <!-- User Question -->
+          <div class="bg-accent/50 p-4 rounded-lg border border-border">
+            <h4 class="text-xs font-bold text-primary mb-2 flex items-center gap-2">
+                <i data-lucide="user" class="w-3 h-3"></i>
+                پرسش کاربر
+            </h4>
+            <p class="text-sm leading-relaxed" id="view-chat-question"></p>
+          </div>
+
+          <!-- Bot Response -->
+          <div class="bg-card p-4 rounded-lg border border-border shadow-sm">
+             <h4 class="text-xs font-bold text-emerald-600 mb-2 flex items-center gap-2">
+                <i data-lucide="bot" class="w-3 h-3"></i>
+                پاسخ سیستم
+            </h4>
+            <div class="text-sm leading-relaxed prose prose-sm dark:prose-invert max-w-none" id="view-chat-response"></div>
+          </div>
+
+          <!-- Feedback -->
+          <div class="flex items-center gap-2 text-sm mt-2" id="view-chat-feedback">
+            
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGOUT CONFIRMATION MODAL -->
+    <div
+      id="logout-modal"
+      class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+    >
+      <!-- Backdrop -->
+      <div
+        class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+        onclick="closeModals()"
+      ></div>
+      <!-- Content -->
+      <div
+        class="relative bg-card w-full max-w-sm p-6 rounded-xl shadow-2xl border border-border scale-95 opacity-0 modal-content animate-slide-in"
+      >
+        <div class="flex flex-col items-center text-center">
+          <div
+            class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/30 text-amber-600 flex items-center justify-center mb-4"
+          >
+            <i data-lucide="log-out" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold mb-2">خروج از حساب</h3>
+          <p class="text-sm text-muted-foreground mb-6">
+            آیا می‌خواهید از حساب کاربری خود خارج شوید؟
+          </p>
+          <div class="flex gap-3 w-full">
+            <button
+              onclick="closeModals()"
+              class="flex-1 px-4 py-2 rounded-lg border border-border hover:bg-accent text-sm font-medium transition-colors"
+            >
+              انصراف
+            </button>
+            <button
+              onclick="confirmLogout()"
+              class="flex-1 px-4 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-sm font-medium transition-colors shadow-lg shadow-amber-500/20"
+            >
+              بله، خروج
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INGEST PROGRESS MODAL -->
+    <div
+      id="ingest-modal"
+      class="fixed inset-0 z-[100] hidden items-center justify-center p-4"
+    >
+      <div
+        class="absolute inset-0 bg-black/50 backdrop-blur-sm transition-opacity"
+        onclick="closeModals()"
+      ></div>
+      <div
+        class="relative bg-card w-full max-w-2xl p-6 rounded-xl shadow-2xl border border-border scale-95 opacity-0 modal-content animate-slide-in flex flex-col"
+      >
+        <div class="flex items-center justify-between mb-4 border-b border-border pb-4">
+           <div class="flex items-center gap-3">
+             <div class="p-2 bg-secondary rounded-lg">
+                <i data-lucide="cpu" class="w-5 h-5 animate-pulse text-primary"></i>
+             </div>
+             <div>
+               <h3 class="text-lg font-bold">پردازش اسناد</h3>
+               <p class="text-xs text-muted-foreground">در حال به‌روزرسانی پایگاه دانش...</p>
+             </div>
+           </div>
+           <button onclick="closeModals()" class="text-muted-foreground hover:text-foreground">
+             <i data-lucide="x" class="w-5 h-5"></i>
+           </button>
+        </div>
+        
+        <div class="bg-[#09090b] p-4 rounded-lg border border-zinc-800 font-mono text-xs text-zinc-300 h-80 overflow-y-auto space-y-1" id="ingest-logs-container">
+            <span class="text-zinc-500">$ waiting for logs...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toastify JS -->
+    <script
+      type="text/javascript"
+      src="https://cdn.jsdelivr.net/npm/toastify-js"
+    ></script>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+      // Auth Guard
+      if (!localStorage.getItem('authToken')) {
+          window.location.href = 'login.html';
+      }
+
+      const API_BASE = "http://localhost:8000";
+
+      // --- Toast Helper ---
+      function showToast(message, type = "success") {
+        let icon = "check-circle";
+        if (type === "error") icon = "alert-circle";
+        if (type === "info") icon = "info";
+        if (type === "warning") icon = "alert-triangle";
+
+        const html = `
+          <div class="toast-content relative">
+            <div class="toast-accent"></div>
+            <div class="p-2 rounded-full bg-accent dark:bg-zinc-800">
+               <i data-lucide="${icon}" class="w-5 h-5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-xs text-muted-foreground font-medium mb-0.5">${type === 'success' ? 'موفقیت' : type === 'error' ? 'خطا' : 'اطلاعیه'}</span>
+              <span class="text-sm font-bold text-foreground">${message}</span>
+            </div>
+          </div>
+        `;
+
+        Toastify({
+          text: html,
+          duration: 5000,
+          gravity: "top",
+          position: "right",
+          escapeMarkup: false,
+          stopOnFocus: true,
+          className: type,
+        }).showToast();
+
+        // Initialize icons in the new toast
+        setTimeout(() => lucide.createIcons(), 50);
+      }
+
+      // --- Theme Logic ---
+      function toggleTheme() {
+        const html = document.documentElement;
+        if (html.classList.contains("dark")) {
+          html.classList.remove("dark");
+          localStorage.setItem("theme", "light");
+        } else {
+          html.classList.add("dark");
+          localStorage.setItem("theme", "dark");
+        }
+        updateThemeIcon();
+        if (dashboardChart) initChart();
+      }
+
+      function updateThemeIcon() {
+        const isDark = document.documentElement.classList.contains("dark");
+        const btn = document.getElementById("theme-toggle");
+        if (btn) {
+          btn.innerHTML = isDark
+            ? '<i data-lucide="sun" class="w-5 h-5"></i>'
+            : '<i data-lucide="moon" class="w-5 h-5"></i>';
+          lucide.createIcons();
+        }
+      }
+
+      if (
+        localStorage.getItem("theme") === "dark" ||
+        (!("theme" in localStorage) &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches)
+      ) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+
+      // --- Sidebar Logic ---
+      let isSidebarCollapsed = false;
+
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const texts = document.querySelectorAll(".sidebar-text");
+        isSidebarCollapsed = !isSidebarCollapsed;
+
+        if (isSidebarCollapsed) {
+          sidebar.classList.replace("w-64", "w-16");
+          texts.forEach((el) => {
+            el.style.opacity = "0";
+            setTimeout(() => (el.style.display = "none"), 100);
+          });
+        } else {
+          sidebar.classList.replace("w-16", "w-64");
+          texts.forEach((el) => {
+            el.style.display = "block";
+            setTimeout(() => (el.style.opacity = "1"), 50);
+          });
+        }
+        lucide.createIcons();
+      }
+
+      function toggleSidebarMobile() {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("mobile-overlay");
+        if (sidebar.classList.contains("translate-x-full")) {
+          sidebar.classList.remove("translate-x-full");
+          sidebar.classList.add("translate-x-0");
+          overlay.classList.remove("hidden");
+        } else {
+          sidebar.classList.add("translate-x-full");
+          sidebar.classList.remove("translate-x-0");
+          overlay.classList.add("hidden");
+        }
+      }
+
+      // --- Dropdowns Logic ---
+      function toggleProfile(e) {
+        if(e) e.stopPropagation();
+        const dropdown = document.getElementById("profile-dropdown");
+        const notifDropdown = document.getElementById("notification-dropdown");
+        notifDropdown.classList.add("hidden");
+        dropdown.classList.toggle("hidden");
+      }
+
+      function toggleNotifications(e) {
+        if(e) e.stopPropagation();
+        const dropdown = document.getElementById("notification-dropdown");
+        const profileDropdown = document.getElementById("profile-dropdown");
+        profileDropdown.classList.add("hidden");
+        
+        const isOpening = dropdown.classList.contains("hidden");
+        dropdown.classList.toggle("hidden");
+
+        if (isOpening) {
+          // Mark all as seen
+          notifications.forEach(n => n.seen = true);
+          localStorage.setItem('admin_notifications', JSON.stringify(notifications));
+          renderNotifications();
+          showNotificationBadge();
+        }
+      }
+
+      // --- Notifications Logic ---
+      let notifications = JSON.parse(localStorage.getItem('admin_notifications') || '[]');
+      const hasInitialized = localStorage.getItem('notifications_initialized');
+      
+      // Initial mock notifications only if never initialized
+      if (!hasInitialized) {
+          notifications = [
+              { id: 1, title: 'خوش آمدید', message: 'به پنل مدیریت مهر پلاس خوش آمدید.', type: 'info', time: '۱ ساعت پیش', seen: false },
+              { id: 2, title: 'وضعیت سیستم', message: 'تمامی سرویس‌ها با موفقیت در حال اجرا هستند.', type: 'success', time: '۲ ساعت پیش', seen: false }
+          ];
+          localStorage.setItem('admin_notifications', JSON.stringify(notifications));
+          localStorage.setItem('notifications_initialized', 'true');
+      }
+
+      function addNotification(title, message, type = 'info') {
+        const notif = {
+          id: Date.now(),
+          title,
+          message,
+          type,
+          time: 'هم‌اکنون',
+          seen: false
+        };
+        notifications.unshift(notif);
+        if (notifications.length > 20) notifications.pop();
+        localStorage.setItem('admin_notifications', JSON.stringify(notifications));
+        renderNotifications();
+        showNotificationBadge();
+      }
+
+      function renderNotifications() {
+        const list = document.getElementById("notification-list");
+        const countEl = document.getElementById("notification-count");
+        if (!list) return;
+
+        const toPersianDigits = (num) => String(num).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+
+        if (notifications.length === 0) {
+          list.innerHTML = `
+            <div class="p-8 text-center text-muted-foreground">
+              <i data-lucide="bell-off" class="w-8 h-8 mx-auto mb-2 opacity-20"></i>
+              <p class="text-xs font-vazir">اعلانی وجود ندارد</p>
+            </div>
+          `;
+          countEl.innerText = `${toPersianDigits(0)} جدید`;
+          lucide.createIcons();
+          return;
+        }
+
+        const unseenCount = notifications.filter(n => !n.seen).length;
+        countEl.innerText = `${toPersianDigits(unseenCount)} جدید`;
+
+        list.innerHTML = notifications.map(n => {
+          let bgColor = "bg-blue-500";
+          if (n.type === 'error') bgColor = "bg-red-500";
+          if (n.type === 'warning') bgColor = "bg-amber-500";
+          if (n.type === 'success') bgColor = "bg-emerald-500";
+
+          return `
+            <div class="p-3 border-b border-border hover:bg-accent/50 transition-colors cursor-pointer flex gap-3 items-start ${n.seen ? 'opacity-60' : ''}">
+              <div class="w-2 h-2 mt-2 rounded-full ${bgColor} shrink-0"></div>
+              <div class="flex-1">
+                <p class="text-sm font-medium">${n.title}</p>
+                <p class="text-xs text-muted-foreground mt-1">${n.message}</p>
+                <span class="text-[10px] text-muted-foreground block mt-1">${n.time}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        lucide.createIcons();
+      }
+
+      function showNotificationBadge() {
+        const badge = document.getElementById("notification-badge");
+        const unseen = notifications.some(n => !n.seen);
+        if (unseen) {
+          badge.classList.remove("hidden");
+        } else {
+          badge.classList.add("hidden");
+        }
+      }
+
+      function clearNotifications() {
+        notifications = [];
+        localStorage.setItem('admin_notifications', JSON.stringify(notifications));
+        renderNotifications();
+        showNotificationBadge();
+        showToast("همه اعلان‌ها حذف شدند", "info");
+      }
+
+      window.onclick = function (event) {
+        if (!event.target.closest("#profile-wrapper") && !event.target.closest("#notification-wrapper")) {
+          document.getElementById("profile-dropdown").classList.add("hidden");
+          document.getElementById("notification-dropdown").classList.add("hidden");
+        }
+      };
+
+      // --- Tab Switching Logic ---
+      function switchTab(tabId, btnElement) {
+        // Save to localStorage
+        localStorage.setItem("activeTab", tabId);
+
+        const contents = document.querySelectorAll(".tab-content");
+        contents.forEach((el) => {
+          el.classList.add("hidden");
+          el.classList.remove("animate-fade-in");
+        });
+
+        const target = document.getElementById(tabId);
+        target.classList.remove("hidden");
+        void target.offsetWidth;
+        target.classList.add("animate-fade-in");
+
+        if (tabId === "dashboard") setTimeout(initChart, 50);
+        if (tabId === "analytics") {
+            setTimeout(initChart, 50); // In case dashboard chart is also on this page? No.
+            fetchChats();
+            setTimeout(initFeedbackChart, 50);
+        }
+        if (tabId === "knowledge") fetchFiles();
+        if (tabId === "settings") fetchSettings();
+        
+        // Update Nav Styles
+        document.querySelectorAll(".nav-item").forEach((nav) => {
+          nav.classList.remove("bg-accent", "text-accent-foreground");
+          nav.classList.add("text-muted-foreground");
+        });
+
+        // If btnElement is not provided, try to find it based on tabId (for restore)
+        if (!btnElement) {
+            // Mapping tabId to button index is tricky, let's find by onclick attribute or text
+            const navButtons = document.querySelectorAll(".nav-item");
+            navButtons.forEach(btn => {
+                if (btn.getAttribute("onclick").includes(`'${tabId}'`)) {
+                    btnElement = btn;
+                }
+            });
+        }
+
+        if (btnElement) {
+          btnElement.classList.remove("text-muted-foreground");
+          btnElement.classList.add("bg-accent", "text-accent-foreground");
+        }
+        if (window.innerWidth < 1024) {
+             const sidebar = document.getElementById("sidebar");
+             if (sidebar.classList.contains("translate-x-0")) toggleSidebarMobile();
+        }
+      }
+
+      function togglePassword(id) {
+        const input = document.getElementById(id);
+        input.type = input.type === "password" ? "text" : "password";
+      }
+
+      // --- Charts ---
+      let dashboardChart = null;
+      let feedbackChart = null;
+
+      async function initChart() {
+        const ctx = document.getElementById("dashboardChart");
+        if (!ctx) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/api/stats`);
+            const data = await res.json();
+            const dailyData = data.daily_requests || {};
+
+            // Generate last 7 days labels and data
+            const labels = [];
+            const values = [];
+            const daysMap = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+            
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0]; // YYYY-MM-DD
+                
+                labels.push(daysMap[d.getDay()]); // Persian day name
+                values.push(dailyData[dateStr] || 0);
+            }
+
+            const isDark = document.documentElement.classList.contains("dark");
+            const gridColor = isDark ? "rgba(255, 255, 255, 0.1)" : "rgba(0, 0, 0, 0.05)";
+            const textColor = isDark ? "#a1a1aa" : "#71717a";
+
+            if (dashboardChart) dashboardChart.destroy();
+            dashboardChart = new Chart(ctx, {
+                type: "bar",
+                data: {
+                labels: labels,
+                datasets: [{
+                    label: "تعداد درخواست‌ها",
+                    data: values,
+                    backgroundColor: isDark ? "#f4f4f5" : "#18181b",
+                    borderRadius: 6,
+                }],
+                },
+                options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: gridColor }, ticks: { color: textColor, font: { family: "Vazirmatn" } }, beginAtZero: true, precision: 0 },
+                    x: { grid: { display: false }, ticks: { color: textColor, font: { family: "Vazirmatn" } } },
+                },
+                },
+            });
+
+        } catch (e) { console.error("Error loading dashboard chart:", e); }
+      }
+
+      async function initFeedbackChart() {
+        const ctx = document.getElementById("feedbackChart");
+        if (!ctx) return;
+
+        try {
+             const res = await fetch(`${API_BASE}/api/stats`);
+             const data = await res.json();
+             const fb = data.feedback_summary || { up: 0, down: 0, none: 0 };
+             
+             const isDark = document.documentElement.classList.contains("dark");
+             if (feedbackChart) feedbackChart.destroy();
+             
+             feedbackChart = new Chart(ctx, {
+                 type: "doughnut",
+                 data: {
+                     labels: ["مثبت", "منفی", "بدون نظر"],
+                     datasets: [{
+                         data: [fb.up, fb.down, fb.none],
+                         backgroundColor: [
+                             "#10b981", // Emerald 500
+                             "#ef4444", // Red 500
+                             isDark ? "#3f3f46" : "#d4d4d8" // Zinc 700 / 300
+                         ],
+                         borderWidth: 0,
+                         hoverOffset: 4
+                     }]
+                 },
+                 options: {
+                     responsive: true,
+                     maintainAspectRatio: false,
+                     cutout: "75%",
+                     plugins: {
+                         legend: { display: false },
+                         tooltip: {
+                             bodyFont: { family: "Vazirmatn" },
+                             titleFont: { family: "Vazirmatn" }
+                         }
+                     }
+                 }
+             });
+        } catch(e) { console.error("Error loading feedback chart", e); }
+      }
+
+      // --- REAL-TIME MONITORING ---
+      function updateStats() {
+        fetch(`${API_BASE}/api/stats`)
+          .then(r => r.json())
+          .then(data => {
+            // Dashboard Cards
+            if (document.getElementById("stat-doc-count"))
+                document.getElementById("stat-doc-count").innerText = data.document_count;
+            if (document.getElementById("stat-vector-count"))
+                document.getElementById("stat-vector-count").innerText = data.vector_count.toLocaleString();
+            if (document.getElementById("stat-avg-time"))
+                document.getElementById("stat-avg-time").innerText = `${data.avg_response_time}s`;
+
+            // Monitor Tab
+            if (document.getElementById("cpu-value")) {
+                document.getElementById("cpu-value").innerText = `${data.cpu_usage.toFixed(0)}%`;
+                document.getElementById("cpu-bar").style.width = `${data.cpu_usage}%`;
+            }
+            if (document.getElementById("ram-value")) {
+                document.getElementById("ram-value").innerText = `${data.ram_usage.toFixed(0)}%`;
+                document.getElementById("ram-bar").style.width = `${data.ram_usage}%`;
+            }
+
+            // Health Status
+            const badge = document.getElementById("status-badge");
+            const icon = document.getElementById("status-icon");
+            if (badge) {
+                badge.innerText = "آنلاین";
+                badge.className = "text-2xl font-bold text-emerald-600 dark:text-emerald-400";
+                icon.className = "h-4 w-4 text-emerald-500";
+            }
+          })
+          .catch(err => {
+              console.error("Health check failed:", err);
+              const badge = document.getElementById("status-badge");
+              const icon = document.getElementById("status-icon");
+              if (badge) {
+                  badge.innerText = "آفلاین";
+                  badge.className = "text-2xl font-bold text-red-600 dark:text-red-400";
+                  icon.className = "h-4 w-4 text-red-500";
+              }
+          });
+      }
+
+      // Initial stats fetch
+      updateStats();
+      // Poll every 5 seconds for dashboard/monitor stats
+      setInterval(updateStats, 5000);
+
+      let lastLogs = [];
+      function fetchLogs() {
+        fetch(`${API_BASE}/api/logs`)
+          .then(r => r.json())
+          .then(logs => {
+            const container = document.getElementById("terminal-content");
+            if (!container) return;
+            
+            // Only update if logs changed
+            if (JSON.stringify(logs) === JSON.stringify(lastLogs)) return;
+            lastLogs = logs;
+
+            container.innerHTML = logs.map(log => {
+                let color = "text-zinc-400";
+                if (log.includes("[SUCCESS]")) color = "text-emerald-400";
+                if (log.includes("[ERROR]") || log.includes("[FATAL]")) color = "text-red-400";
+                if (log.includes("[WARN]")) color = "text-amber-400";
+                return `<div class="${color} font-mono text-xs text-left" dir="ltr">${log}</div>`;
+            }).join("");
+            
+            // Re-add cursor
+            const cursorDiv = document.createElement("div");
+            cursorDiv.innerHTML = '<span class="text-zinc-500 font-mono text-xs">$ </span><span class="blink-cursor text-zinc-500"></span>';
+            cursorDiv.dir = "ltr"; 
+            cursorDiv.className = "text-left";
+            container.appendChild(cursorDiv);
+            container.scrollTop = container.scrollHeight;
+          }).catch(console.error);
+      }
+
+      setInterval(() => {
+        if (!document.getElementById("monitor").classList.contains("hidden")) {
+            updateStats();
+            fetchLogs();
+        }
+      }, 2000);
+
+      // --- KNOWLEDGE BASE ---
+      let files = [];
+      function fetchFiles() {
+        fetch(`${API_BASE}/api/files`)
+          .then(r => r.json())
+          .then(data => {
+            files = data;
+            renderFiles();
+          });
+      }
+
+      function renderFiles() {
+        const tbody = document.getElementById("file-table-body");
+        tbody.innerHTML = files.map(file => `
+            <tr class="group hover:bg-accent/50 transition-colors" id="file-row-${file.id}">
+                <td class="p-4 font-medium flex items-center gap-3 text-foreground">
+                    <div class="p-2 bg-accent rounded text-red-500"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+                    ${file.name}
+                </td>
+                <td class="p-4">
+                    <span id="status-${file.id}" class="px-2.5 py-0.5 rounded-full text-xs font-medium border ${file.status === 'Ready' ? 'border-emerald-200 bg-emerald-50 text-emerald-600' : file.status === 'Processing' ? 'border-blue-200 bg-blue-50 text-blue-600' : file.status === 'Error' ? 'border-red-200 bg-red-50 text-red-600' : 'border-amber-200 bg-amber-50 text-amber-600'}">${file.status}</span>
+                </td>
+                <td class="p-4 text-muted-foreground">${file.date}</td>
+                <td class="p-4 text-muted-foreground">${file.size}</td>
+                <td class="p-4 text-left">
+                    <div class="flex items-center gap-2 justify-end">
+                        <button onclick="processFile('${file.name}', '${file.id}')" class="p-2 rounded hover:bg-blue-50 dark:hover:bg-blue-950 border border-transparent hover:border-blue-200 dark:hover:border-blue-900 text-muted-foreground hover:text-blue-600 transition-all" title="پردازش تکی">
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openViewModal('${file.id}')" class="p-2 rounded hover:bg-background border border-transparent hover:border-border text-muted-foreground hover:text-primary transition-all" title="مشاهده جزئیات">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="openDeleteModal('${file.id}')" class="p-2 rounded hover:bg-red-50 dark:hover:bg-red-950 border border-transparent hover:border-red-200 dark:hover:border-red-900 text-muted-foreground hover:text-red-600 transition-all" title="حذف فایل">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join("");
+        lucide.createIcons();
+      }
+
+      function processFile(filename, id) {
+        // update status UI
+        const statusBadge = document.getElementById(`status-${id}`);
+        if(statusBadge) {
+            statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium border border-blue-200 bg-blue-50 text-blue-600";
+            statusBadge.innerText = "Processing...";
+        }
+
+        addNotification("پردازش فایل", `پردازش فایل "${filename}" آغاز شد.`, "info");
+
+        // Open Log Modal (Reuse existing manualProcess logic partially)
+        const modal = document.getElementById("ingest-modal");
+        const content = modal.querySelector(".modal-content");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.classList.add("modal-open");
+        
+        setTimeout(() => {
+          content.classList.remove("scale-95", "opacity-0");
+          content.classList.add("scale-100", "opacity-100");
+        }, 10);
+
+        // Start Log Polling
+        const container = document.getElementById("ingest-logs-container");
+        container.innerHTML = `<div class="text-zinc-500">$ starting ingestion for ${filename}...</div>`;
+        
+        if (ingestInterval) clearInterval(ingestInterval);
+        ingestInterval = setInterval(() => {
+             fetch(`${API_BASE}/api/logs`)
+              .then(r => r.json())
+              .then(logs => {
+                  container.innerHTML = logs.map(log => {
+                    let color = "text-zinc-400";
+                    if (log.includes("[SUCCESS]")) color = "text-emerald-400";
+                    if (log.includes("[ERROR]") || log.includes("[FATAL]")) color = "text-red-400";
+                    if (log.includes("[WARN]")) color = "text-amber-400";
+                    return `<div class="${color} font-mono text-xs text-left" dir="ltr">${log}</div>`;
+                }).join("");
+                container.scrollTop = container.scrollHeight;
+              });
+        }, 1000);
+
+        // API Call
+        fetch(`${API_BASE}/api/ingest`, { 
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: filename })
+        })
+        .then(r => r.json())
+        .then(data => {
+            showToast(data.message, "success");
+            addNotification("پردازش موفق", `پردازش فایل "${filename}" با موفقیت به پایان رسید.`, "success");
+            // After success, maybe refresh file list to see updated status if backend supports persistence
+            setTimeout(() => {
+                if(statusBadge) {
+                    statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium border border-emerald-200 bg-emerald-50 text-emerald-600";
+                    statusBadge.innerText = "Ready";
+                }
+            }, 3000); 
+        })
+        .catch(err => {
+            showToast("خطا در پردازش فایل", "error");
+            addNotification("خطا در پردازش", `پردازش فایل "${filename}" با خطا مواجه شد.`, "error");
+            if(statusBadge) {
+                statusBadge.className = "px-2.5 py-0.5 rounded-full text-xs font-medium border border-red-200 bg-red-50 text-red-600";
+                statusBadge.innerText = "Failed";
+            }
+        });
+      }
+
+      async function uploadFiles(fileList) {
+        if (!fileList || fileList.length === 0) return;
+        
+        showToast("در حال آپلود فایل(ها)...", "info");
+
+        for (let file of fileList) {
+            const formData = new FormData();
+            formData.append("file", file);
+            try {
+                const res = await fetch(`${API_BASE}/api/upload`, { method: "POST", body: formData });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast(data.message || "فایل با موفقیت آپلود شد", "success");
+                    addNotification("آپلود فایل", `فایل "${file.name}" با موفقیت آپلود شد.`, "success");
+                } else {
+                    showToast(data.detail || "خطا در آپلود فایل", "error");
+                    addNotification("خطا در آپلود", `آپلود فایل "${file.name}" با شکست مواجه شد. خطا: ${data.detail || "نامشخص"}`, "error");
+                }
+            } catch (err) { 
+                console.error(err);
+                showToast("خطا در برقراری ارتباط با سرور", "error"); 
+                addNotification("خطا در آپلود", `ارتباط با سرور هنگام آپلود فایل "${file.name}" برقرار نشد.`, "error");
+            }
+        }
+        fetchFiles();
+        if (typeof updateStats === 'function') updateStats();
+        // Reset input
+        document.getElementById('file-input').value = "";
+      }
+
+      // DropZone setup
+      const dropZone = document.querySelector("#knowledge .border-dashed");
+      if (dropZone) {
+        ["dragenter", "dragover", "dragleave", "drop"].forEach(e => dropZone.addEventListener(e, (ev) => { ev.preventDefault(); ev.stopPropagation(); }));
+        dropZone.addEventListener("drop", (e) => uploadFiles(e.dataTransfer.files));
+      }
+
+      let ingestInterval = null;
+
+      function manualProcess() {
+        const btn = document.getElementById("manual-process-btn");
+        const icon = document.getElementById("process-icon");
+        const text = document.getElementById("process-text");
+        
+        // UI Feedback
+        btn.disabled = true;
+        icon.classList.add("animate-spin");
+        text.innerText = "در حال پردازش...";
+
+        addNotification("پردازش کلی", "فرآیند ایندکس‌گذاری تمامی اسناد آغاز شد.", "info");
+
+        // Open Modal
+        const modal = document.getElementById("ingest-modal");
+        const content = modal.querySelector(".modal-content");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.classList.add("modal-open");
+        
+        setTimeout(() => {
+          content.classList.remove("scale-95", "opacity-0");
+          content.classList.add("scale-100", "opacity-100");
+        }, 10);
+
+        // Start Log Polling
+        const container = document.getElementById("ingest-logs-container");
+        container.innerHTML = '<div class="text-zinc-500">$ initiating ingestion process...</div>';
+        
+        if (ingestInterval) clearInterval(ingestInterval);
+        ingestInterval = setInterval(() => {
+             fetch(`${API_BASE}/api/logs`)
+              .then(r => r.json())
+              .then(logs => {
+                  container.innerHTML = logs.map(log => {
+                    let color = "text-zinc-400";
+                    if (log.includes("[SUCCESS]")) color = "text-emerald-400";
+                    if (log.includes("[ERROR]") || log.includes("[FATAL]")) color = "text-red-400";
+                    if (log.includes("[WARN]")) color = "text-amber-400";
+                    return `<div class="${color} font-mono text-xs text-left" dir="ltr">${log}</div>`;
+                }).join("");
+                container.scrollTop = container.scrollHeight;
+              });
+        }, 1000);
+
+        // Trigger API
+        fetch(`${API_BASE}/api/ingest`, { method: "POST" })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, "success");
+                addNotification("پردازش موفق", "عملیات پردازش کلی با موفقیت انجام شد.", "success");
+                setTimeout(() => {
+                    btn.disabled = false;
+                    icon.classList.remove("animate-spin");
+                    text.innerText = "پردازش دستی";
+                }, 3000);
+            }).catch(() => {
+                showToast("خطا در شروع پردازش", "error");
+                addNotification("خطا در پردازش", "عملیات پردازش کلی با خطا مواجه شد.", "error");
+                btn.disabled = false;
+                icon.classList.remove("animate-spin");
+                text.innerText = "پردازش دستی";
+            });
+      }
+
+      // --- SETTINGS ---
+      function fetchSettings() {
+        fetch(`${API_BASE}/api/settings`)
+            .then(r => r.json())
+            .then(data => {
+                document.querySelector("select").value = data.provider;
+                document.getElementById("api-key-input").value = data.api_key;
+                document.getElementById("base-url-input").value = data.base_url;
+                document.getElementById("local-url-input").value = data.local_url || "";
+                document.getElementById("local-model-input").value = data.local_model || "";
+                document.getElementById("openrouter-model-input").value = data.openrouter_model || "";
+                document.querySelector("textarea").value = data.system_prompt;
+            });
+      }
+
+      function saveSettings() {
+        const settings = {
+            provider: document.querySelector("select").value,
+            api_key: document.getElementById("api-key-input").value,
+            base_url: document.getElementById("base-url-input").value,
+            local_url: document.getElementById("local-url-input").value,
+            local_model: document.getElementById("local-model-input").value,
+            openrouter_model: document.getElementById("openrouter-model-input").value,
+            system_prompt: document.querySelector("textarea").value
+        };
+
+        fetch(`${API_BASE}/api/settings`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(settings)
+        })
+        .then(r => r.json())
+        .then(data => {
+            showToast(data.message, "success");
+            addNotification("تنظیمات سیستم", "تنظیمات سیستم با موفقیت به‌روزرسانی شد.", "success");
+        })
+        .catch(() => {
+            showToast("خطا در ذخیره تنظیمات", "error");
+            addNotification("خطا در تنظیمات", "ذخیره تنظیمات سیستم با شکست مواجه شد.", "error");
+        });
+      }
+
+      function saveProfile() {
+          // Mock profile save for now as backend endpoint isn't fully defined for user profile updates in api.py
+          // In a real app, this would fetch to /api/profile
+          
+          const success = Math.random() > 0.1; // 90% success chance for mock
+          
+          if (success) {
+              showToast("تغییرات پروفایل ذخیره شد", "success");
+              addNotification("پروفایل کاربری", "اطلاعات حساب کاربری شما با موفقیت بروز شد.", "success");
+          } else {
+              showToast("خطا در ذخیره پروفایل", "error");
+              addNotification("خطا در پروفایل", "بروزرسانی اطلاعات کاربری انجام نشد.", "error");
+          }
+      }
+
+      // --- Modals Logic ---
+      let deleteTargetId = null;
+      let deleteTargetType = null; // 'file' or 'chat'
+
+      function openDeleteModal(id, type = 'file') {
+        deleteTargetId = id;
+        deleteTargetType = type;
+        
+        const titleEl = document.getElementById("delete-modal-title");
+        const descEl = document.getElementById("delete-modal-desc");
+        
+        if (type === 'chat') {
+            titleEl.innerText = "حذف تاریخچه";
+            descEl.innerText = "آیا از حذف این رکورد چت اطمینان دارید؟ این عملیات غیرقابل بازگشت است.";
+        } else {
+            titleEl.innerText = "حذف فایل";
+            descEl.innerText = "آیا مطمئن هستید که می‌خواهید این فایل را حذف کنید؟ این عملیات غیرقابل بازگشت است.";
+        }
+
+        const modal = document.getElementById("delete-modal");
+        const content = modal.querySelector(".modal-content");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.classList.add("modal-open");
+        setTimeout(() => {
+          content.classList.remove("scale-95", "opacity-0");
+          content.classList.add("scale-100", "opacity-100");
+        }, 10);
+      }
+
+      function confirmDelete() {
+        if (!deleteTargetId) return;
+
+        let url = "";
+        let successMsg = "";
+        let errorMsg = "";
+        let refreshFunc = null;
+        let notifTitle = "";
+        let notifMsg = "";
+
+        if (deleteTargetType === 'chat') {
+            url = `${API_BASE}/api/history/${deleteTargetId}`;
+            successMsg = "رکورد چت با موفقیت حذف شد";
+            errorMsg = "خطا در حذف رکورد چت";
+            refreshFunc = fetchChats;
+            notifTitle = "حذف تاریخچه";
+            notifMsg = "یک مورد از تاریخچه گفتگوها حذف گردید.";
+        } else {
+            url = `${API_BASE}/api/files/${deleteTargetId}`;
+            successMsg = "فایل با موفقیت حذف شد";
+            errorMsg = "خطا در حذف فایل";
+            refreshFunc = fetchFiles;
+            notifTitle = "حذف فایل";
+            notifMsg = "فایل از پایگاه دانش حذف شد.";
+        }
+
+        fetch(url, { method: 'DELETE' })
+            .then(r => r.json())
+            .then(data => {
+                showToast(successMsg, "success");
+                addNotification(notifTitle, notifMsg, "warning");
+                if (refreshFunc) refreshFunc();
+                closeModals();
+            }).catch(() => showToast(errorMsg, "error"));
+      }
+
+      function openViewModal(id) {
+        const file = files.find(f => f.id == id);
+        if (!file) return;
+
+        document.getElementById("view-modal-title").innerText = file.name;
+        document.getElementById("view-modal-id").innerText = `ID: #${id} | Status: ${file.status}`;
+        
+        // Populate logs with mock processing info for now, as real per-file logs aren't tracked yet
+        const logContainer = document.getElementById("view-modal-logs");
+        logContainer.innerHTML = `<div class="text-emerald-400">[SUCCESS] File "${file.name}" is indexed and ready.</div>`;
+
+        const modal = document.getElementById("view-modal");
+        const content = modal.querySelector(".modal-content");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.classList.add("modal-open");
+        setTimeout(() => {
+          content.classList.remove("scale-95", "opacity-0");
+          content.classList.add("scale-100", "opacity-100");
+        }, 10);
+      }
+
+      function closeModals() {
+        const modals = document.querySelectorAll("#delete-modal, #view-modal, #logout-modal, #ingest-modal, #view-chat-modal");
+        
+        // Stop polling if closing ingest modal
+        if (ingestInterval) {
+            clearInterval(ingestInterval);
+            ingestInterval = null;
+        }
+
+        modals.forEach((modal) => {
+          if (!modal.classList.contains("hidden")) {
+            const content = modal.querySelector(".modal-content");
+            content.classList.remove("scale-100", "opacity-100");
+            content.classList.add("scale-95", "opacity-0");
+            setTimeout(() => {
+              modal.classList.add("hidden");
+              modal.classList.remove("flex");
+              document.body.classList.remove("modal-open");
+            }, 200);
+          }
+        });
+      }
+
+      function openLogoutModal() {
+        document.getElementById("profile-dropdown").classList.add("hidden");
+        const modal = document.getElementById("logout-modal");
+        const content = modal.querySelector(".modal-content");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.body.classList.add("modal-open");
+        setTimeout(() => {
+          content.classList.remove("scale-95", "opacity-0");
+          content.classList.add("scale-100", "opacity-100");
+        }, 10);
+      }
+
+      function confirmLogout() {
+        localStorage.removeItem('authToken');
+        localStorage.removeItem('user');
+        showToast("با موفقیت خارج شدید", "success");
+        setTimeout(() => window.location.href = 'login.html', 1000);
+      }
+
+      // --- ANALYTICS ---
+      let chats = [];
+      function fetchChats() {
+        fetch(`${API_BASE}/api/history`)
+            .then(r => r.json())
+            .then(data => {
+                chats = data;
+                renderChats();
+            });
+      }
+
+      function renderChats() {
+        const tbody = document.getElementById("chat-table-body");
+        tbody.innerHTML = chats
+          .map((chat) => {
+            let icon = "";
+            if (chat.feedback === "up")
+              icon = `<i data-lucide="thumbs-up" class="w-4 h-4 text-emerald-500"></i>`;
+            else if (chat.feedback === "down")
+              icon = `<i data-lucide="thumbs-down" class="w-4 h-4 text-red-500"></i>`;
+            else
+              icon = `<span class="text-zinc-300 dark:text-zinc-700">-</span>`;
+
+            return `
+                <tr class="hover:bg-accent/50 transition-colors">
+                    <td class="p-4 font-medium text-foreground">${chat.query}</td>
+                    <td class="p-4 text-muted-foreground truncate max-w-xs">${chat.response}</td>     
+                    <td class="p-4 flex justify-center">${icon}</td>
+                    <td class="p-4 text-muted-foreground text-xs text-left">${chat.time}</td>
+                    <td class="p-4 text-left">
+                        <div class="flex items-center gap-2 justify-end">
+                            <button onclick="openViewChatModal('${chat.id}')" class="p-2 rounded hover:bg-background border border-transparent hover:border-border text-muted-foreground hover:text-primary transition-all" title="مشاهده">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openDeleteModal('${chat.id}', 'chat')" class="p-2 rounded hover:bg-red-50 dark:hover:bg-red-950 border border-transparent hover:border-red-200 dark:hover:border-red-900 text-muted-foreground hover:text-red-600 transition-all" title="حذف">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+          })
+          .join("");
+         lucide.createIcons();
+      }
+
+      function openViewChatModal(id) {
+          const chat = chats.find(c => c.id == id);
+          if (!chat) return;
+
+          document.getElementById('view-chat-date').innerText = chat.time;
+          document.getElementById('view-chat-question').innerText = chat.query;
+          // Simple new line replacement for display. For full markdown, one could use marked.parse(chat.response) if available.
+          // Since marked isn't explicitly imported in Panel/index.html (it was in the main chat widget), we'll stick to basic formatting or just text.
+          // However, if marked IS available (checking head...) - NO. 
+          // So I will just use textContent or simple replacements.
+          document.getElementById('view-chat-response').innerText = chat.response; 
+          
+          let feedbackHtml = '';
+          if (chat.feedback === 'up') {
+              feedbackHtml = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">بازخورد مثبت</span>';
+          } else if (chat.feedback === 'down') {
+              feedbackHtml = '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-bold">بازخورد منفی</span>';
+          } else {
+               feedbackHtml = '<span class="text-muted-foreground text-xs">بدون بازخورد</span>';
+          }
+          document.getElementById('view-chat-feedback').innerHTML = feedbackHtml;
+
+          const modal = document.getElementById("view-chat-modal");
+          const content = modal.querySelector(".modal-content");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+          document.body.classList.add("modal-open");
+          setTimeout(() => {
+            content.classList.remove("scale-95", "opacity-0");
+            content.classList.add("scale-100", "opacity-100");
+          }, 10);
+      }
+
+      // Initial Load
+      lucide.createIcons();
+      updateThemeIcon();
+      
+      // Restore Active Tab
+      const savedTab = localStorage.getItem("activeTab") || "dashboard";
+      switchTab(savedTab);
+
+      // Initialize Notifications
+      renderNotifications();
+      showNotificationBadge();
+      
+      // renderFiles(); // Called by switchTab if needed
+      // initChart(); // Called by switchTab if needed
+      // fetchChats(); // Called by switchTab if needed
+
+    </script>
+  </body>
+</html>

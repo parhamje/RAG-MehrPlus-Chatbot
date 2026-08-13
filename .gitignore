@@ -1,0 +1,29 @@
+# Python / Virtual Environment
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+
+# Node.js
+node_modules/
+Panel/node_modules/
+
+# Models / Large Binaries
+models/
+
+# Environment Variables & Secrets
+.env
+
+# Database & Vector Store
+chroma_db/
+.data/
+
+# Logs & Temporary files
+*.log
+*.webm
+*.wav
+temp_*
+backup_*/

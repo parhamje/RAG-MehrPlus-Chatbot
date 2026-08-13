@@ -1,0 +1,135 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 240 5.9% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 240 5.9% 10%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 3.9%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 3.9%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 0 0% 98%;
+    --primary-foreground: 240 5.9% 10%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 240 3.7% 15.9%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 15.9%;
+    --input: 240 3.7% 15.9%;
+    --ring: 240 4.9% 83.9%;
+  }
+
+  body {
+    @apply bg-background text-foreground font-vazir antialiased transition-colors duration-300;
+  }
+}
+
+@layer components {
+  #sidebar {
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s ease-in-out;
+  }
+
+  .sidebar-text {
+    transition: opacity 0.2s, display 0.2s;
+    white-space: nowrap;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-zinc-300 dark:bg-zinc-700 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-zinc-400 dark:bg-zinc-600;
+  }
+
+  .blink-cursor::after {
+    content: "▋";
+    animation: blink 1s step-start infinite;
+  }
+
+  .glass {
+    @apply bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-border sticky top-0 z-40;
+  }
+
+  .toastify {
+    @apply !rounded-2xl !p-0 !font-vazir !backdrop-blur-xl !shadow-2xl !border-0 !overflow-hidden !min-w-[300px] !max-w-sm;
+    direction: rtl;
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+  }
+
+  .toast-content {
+    @apply flex items-center gap-4 px-5 py-4 bg-white/90 dark:bg-zinc-900/90;
+  }
+
+  .toast-accent {
+    @apply absolute top-0 left-0 bottom-0 w-1.5;
+  }
+
+  .success .toast-accent { @apply bg-emerald-500; }
+  .success i { @apply text-emerald-500; }
+  .error .toast-accent { @apply bg-red-500; }
+  .error i { @apply text-red-500; }
+  .info .toast-accent { @apply bg-blue-500; }
+  .info i { @apply text-blue-500; }
+  .warning .toast-accent { @apply bg-amber-500; }
+  .warning i { @apply text-amber-500; }
+
+  .modal {
+    transition: opacity 0.25s ease;
+  }
+
+  .modal-content {
+    transition: transform 0.25s ease;
+  }
+
+  body.modal-open {
+    overflow: hidden;
+  }
+
+  #profile-dropdown {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
